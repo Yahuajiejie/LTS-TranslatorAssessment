@@ -1,6 +1,6 @@
 # Step 3 Statistical Significance Analysis Report (G0–G3)
 
-- **Generated at**: `2026-11-28T18:16:28`
+- **Generated at**: `2026-11-28T18:45:37`
 - **Pipeline**: Step 1 Descriptive Statistics (Mean, SD, Median, IQR, 95% CI) → Step 2 Welch's One-Way ANOVA (+ Levene & Kruskal–Wallis diagnostics) → Step 3 Games–Howell Post-Hoc Pairwise Comparisons → Step 4 Effect Sizes (Welch ω² & Hedges' g) + 95% Bootstrap CIs.
 - **Scope**: Strictly compares G0–G3 (reference-based metrics). G4 is analyzed separately.
 
@@ -51,3 +51,12 @@
 | COMET-DA (wmt22-comet-da) | G1 vs G2 | -0.0208 [-0.0598, +0.0183] | -1.38 (191.5) | 0.5146 | `ns` | -0.1941 [-0.4540, +0.0736] | negligible |
 | COMET-DA (wmt22-comet-da) | G1 vs G3 | +0.0209 [-0.0229, +0.0647] | 1.23 (197.3) | 0.6058 | `ns` | +0.1739 [-0.0998, +0.4569] | negligible |
 | COMET-DA (wmt22-comet-da) | G2 vs G3 | +0.0416 [+0.0011, +0.0822] | 2.66 (187.2) | 0.0414 | `*` | +0.3754 [+0.1081, +0.6462] | small |
+
+## G4 Independent Paired QE Analysis (CometKiwi: Erroneous Input vs. Corrected Input)
+
+- **Pairs ($n$)**: 100
+- **Noisy Input Translation QE**: Mean = 0.8170 ± 0.0678 (Median = 0.8453, IQR = 0.0661)
+- **Clean Input Translation QE**: Mean = 0.8449 ± 0.0357 (Median = 0.8556, IQR = 0.0353)
+- **Quality Change (Noisy − Clean)**: -0.0279 [95% CI: -0.0395, -0.0163]
+- **Paired $t$-test**: $t = -4.767$, $p = 6.438044e-06$ (*******); Wilcoxon $p = 5.564077e-09$
+- **Paired Hedges' $g_z$**: -0.4730 [95% CI: -0.5976, -0.3632] (small)

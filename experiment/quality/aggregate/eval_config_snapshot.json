@@ -1,7 +1,7 @@
 {
-  "aggregated_at": "2026-11-28T18:16:28",
+  "aggregated_at": "2026-11-28T18:45:37",
   "comet_da_present": true,
-  "cometkiwi_qe_present": false,
+  "cometkiwi_qe_present": true,
   "per_group_runtime_snapshots": {
     "G0": {
       "generated_at": "2026-11-28T17:45:24",
@@ -180,7 +180,7 @@
       }
     },
     "G4": {
-      "generated_at": "2026-11-28T18:16:21",
+      "generated_at": "2026-11-28T18:28:26",
       "python_version": "3.12.12",
       "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
       "cuda_available": true,
@@ -202,8 +202,14 @@
         "device_used": "cuda"
       },
       "comet_runtime": {
-        "status": "skipped_error",
-        "error": "Failed to download `Unbabel/wmt22-cometkiwi-da`. If this is a gated model (e.g. wmt22-cometkiwi-da), accept the license at https://huggingface.co/Unbabel/wmt22-cometkiwi-da and run `huggingface-cli login` (or set environment variable HF_TOKEN). Original error: \"Model 'Unbabel/wmt22-cometkiwi-da' not supported by COMET.\""
+        "status": "computed",
+        "model_name": "Unbabel/wmt22-cometkiwi-da",
+        "checkpoint_path": "/home/yahuagege/.cache/huggingface/hub/models--Unbabel--wmt22-cometkiwi-da/snapshots/1ad785194e391eebc6c53e2d0776cada8f83179a/checkpoints/model.ckpt",
+        "batch_size": 32,
+        "gpus": 1,
+        "noisy_mt_system_score": 0.817038,
+        "clean_mt_system_score": 0.844943,
+        "evaluation_note": "Both google_zh (noisy input) and google_clean_zh (corrected input) are evaluated against source_en_clean (writer's intended English meaning) to measure noise-induced quality drop."
       },
       "package_versions": {
         "sacrebleu": "2.6.0",

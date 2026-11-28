@@ -1,0 +1,2 @@
+﻿metric,n_pairs,noisy_mean,noisy_sd,noisy_median,noisy_iqr,clean_mean,clean_sd,clean_median,clean_iqr,mean_diff_noisy_minus_clean,ci95_diff_low,ci95_diff_high,paired_t,paired_t_p,wilcoxon_stat,wilcoxon_p,significant,sig_stars,hedges_gz,hedges_gz_ci95_low,hedges_gz_ci95_high,effect_magnitude
+CometKiwi QE (wmt22-cometkiwi-da),100,0.817,0.0678,0.8453,0.0661,0.8449,0.0357,0.8556,0.0353,-0.0279,-0.0395,-0.0163,-4.7667,6.438044e-06,557.0,5.564077e-09,True,***,-0.473,-0.5976,-0.3632,small
