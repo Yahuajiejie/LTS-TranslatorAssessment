@@ -1,2 +1,2 @@
-﻿group,group_label,n,chrf_pp_mean,chrf_pp_std,chrf_pp_median,chrf_pp_min,chrf_pp_max,bertscore_f1_mean,bertscore_f1_std,bertscore_f1_median,bertscore_f1_min,bertscore_f1_max
-G3,G3: Colloquial & Slang,100,15.0701,10.7805,12.9048,0.0,50.5605,0.742823,0.083178,0.748219,0.523717,0.941586
+﻿group,group_label,n,chrf_pp_mean,chrf_pp_std,chrf_pp_median,chrf_pp_iqr,chrf_pp_min,chrf_pp_max,bertscore_f1_mean,bertscore_f1_std,bertscore_f1_median,bertscore_f1_iqr,bertscore_f1_min,bertscore_f1_max,comet_da_mean,comet_da_std,comet_da_median,comet_da_iqr,comet_da_min,comet_da_max
+G3,G3: Colloquial Dialogue,100,19.1552,11.9244,16.026,13.2293,1.8797,56.9843,0.784278,0.078707,0.794172,0.106489,0.551368,0.945725,,,,,,

@@ -12,9 +12,11 @@
     "ref_cn_traditional_char_ids": []
   },
   "runtime": {
-    "generated_at": "2026-11-28T12:05:51",
+    "generated_at": "2026-11-28T16:44:07",
     "python_version": "3.13.13",
     "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "cuda_available": false,
+    "cuda_device_name": "N/A",
     "random_seed": 42,
     "chrf_config": {
       "word_order": 2,
@@ -29,13 +31,18 @@
       "tokenizer_class": "BertTokenizer",
       "tokenizer_vocab_size": 21128,
       "tokenizer_name_or_path": "bert-base-chinese",
-      "device_used": "mps"
+      "device_used": "cpu"
+    },
+    "comet_runtime": {
+      "status": "skipped_by_flag"
     },
     "package_versions": {
       "sacrebleu": "2.6.0",
       "bert_score": "0.3.12",
+      "unbabel_comet": "not_installed",
       "transformers": "5.24.1",
       "torch": "2.15.0",
+      "scipy": "1.18.1",
       "pandas": "3.1.1",
       "numpy": "2.5.5",
       "matplotlib": "3.11.2",

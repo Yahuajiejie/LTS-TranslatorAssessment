@@ -1,56 +1,122 @@
-# Step 3: Translation Evaluation (`step3_evaluate`)
+# Step 3: Translation Evaluation (Modular, Cross-Platform & RTX 5090 Ready)
 
-按实验组别完全拆分的模块化评测流水线。每组拥有独立入口脚本与独立结果目录，支持逐组运行、逐组检查，最后由 `aggregate/aggregate.py` 纯下游汇总（绝不重算指标）。
+## 1. Evaluation Design & Conceptual Boundaries
 
-## 1. 目录对应关系（代码与产出 1:1 镜像分离）
+1. **Part A (G0–G3, 400 sentences, reference-based against `ref_cn`)**:
+   - **`chrF++`** (`sacrebleu`, `word_order=2`, `β=2`): character & word n-gram overlap; deletes subtitle whitespace between adjacent Chinese characters in memory (raw CSVs never modified).
+   - **`BERTScore-F1`** (`bert-base-chinese`, `lang="zh"`, `rescale_with_baseline=False`): contextual Chinese embedding similarity.
+   - **`COMET-DA`** (`Unbabel/wmt22-comet-da`): neural MT evaluation taking `(source_en, google_zh, ref_cn)`.
+   - All three metrics are reported **separately** (never combined into an unvalidated composite score) and are **distinct from human Adequacy/Fluency/Pragmatic ratings**.
+
+2. **Part B (G4, 100 paired JFLEG sentences, strictly independent from G0–G3)**:
+   - **Output Consistency** (`google_zh` vs. `google_clean_zh`): `chrF++` consistency, `BERTScore-F1` consistency, and exact-match rate. Measures **stability under noise ONLY** — does NOT prove translation correctness.
+   - **Reference-Free QE** (`Unbabel/wmt22-cometkiwi-da`): evaluates both `google_zh` (erroneous input) and `google_clean_zh` (corrected input) against `source_en_clean` (writer's intended meaning) to estimate noise-induced quality drop (`delta = noisy - clean`).
+   - G4 is **never** ranked alongside G0–G3.
+
+3. **Four-Step Statistical Significance Analysis (G0–G3, per metric independently)**:
+   - **Step 1**: Descriptive Statistics (`Mean`, `SD`, `SE`, `95% CI`, `Median`, `Q1`, `Q3`, `IQR`, `Min`, `Max`, Shapiro–Wilk normality)
+   - **Step 2**: Welch's One-Way ANOVA (`F_welch`, `df1`, `df2`, `p`) + Brown–Forsythe Levene variance test & Kruskal–Wallis robustness check
+   - **Step 3**: Games–Howell post-hoc pairwise comparisons (exact studentized range `p_adj` + ΔMean 95% CI)
+   - **Step 4**: Effect sizes + 95% Bootstrap CIs (Omnibus Welch-adjusted $\omega^2$; Pairwise Hedges' $g$)
+   - For G4 CometKiwi QE: paired $t$-test + Wilcoxon signed-rank + paired Hedges' $g_z$ with 95% CI.
+
+4. **Human Evaluation (3 Raters × 3 Dimensions × 100 Stratified Sentences)**:
+   - Stratified sample: 20 sentences/group (G0–G4, `random_seed=42`)
+   - Three independent 1–5 dimensions: **Adequacy**, **Fluency**, and **Pragmatic Appropriateness**
+   - Exploratory indicator: `Fluent but Inadequate Translation Rate = Count(Adequacy <= 2 & Fluency >= 4) / Valid Rated` (always reported with numerator, denominator, and ratio; explicitly labeled exploratory).
+
+---
+
+## 2. Directory Structure
 
 ```text
-./experiment/scripts/step3_evaluate/       ./experiment/quality/
-├── common/                                ├── G0/  (sentence_scores.csv, summary.csv, lowest15_*, audit.json)
-│   ├── io_utils.py                        ├── G1/  (同上，保留 idiom & idiom_zh_meaning)
-│   ├── metrics.py                         ├── G2/  (同上，保留 syntax_type)
-│   └── audit_utils.py                     ├── G3/  (同上，保留 slang_matched)
-├── G0/evaluate.py                         ├── G4/  (consistency_scores.csv, summary.csv, lowest15_*, audit.json)
-├── G1/evaluate.py                         └── aggregate/
-├── G2/evaluate.py                             ├── data_quality_report.md
-├── G3/evaluate.py                             ├── eval_config_snapshot.json
-├── G4/evaluate.py                             ├── part_a_g0_g3_group_summary.csv
-└── aggregate/                                 ├── part_a_g0_g3_all_sentence_scores.csv
-    ├── aggregate.py                           ├── part_a_lowest15_chrf_global.csv
-    ├── build_human_eval.py                    ├── part_a_lowest15_bertscore_global.csv
-    └── analyze_human_eval.py                  ├── part_b_g4_summary.csv
-                                               ├── human_eval_100_3raters.xlsx
-                                               └── figures/ (fig1, fig1b, fig2)
+experiment/
+├── results/                       # Read-only Step 2 Google Translate outputs
+├── scripts/step3_evaluate/
+│   ├── config.json                # All model names, hyperparameters & seed=42
+│   ├── requirements_5090.txt      # Dependencies for RTX 5090 (Ubuntu / Windows)
+│   ├── run_all.py                 # Cross-platform ONE-CLICK runner
+│   ├── README.md
+│   ├── common/
+│   │   ├── io_utils.py            # CSV/JSON I/O & runtime environment snapshot
+│   │   ├── audit_utils.py         # Read-only data quality checks
+│   │   ├── metrics.py             # chrF++, Chinese BERTScore, COMET-DA, CometKiwi QE
+│   │   └── stats_utils.py         # 4-step statistical analysis (Welch, Games-Howell, ω², Hedges' g)
+│   ├── G0/evaluate.py             # Independent G0 scorer
+│   ├── G1/evaluate.py             # Independent G1 scorer
+│   ├── G2/evaluate.py             # Independent G2 scorer
+│   ├── G3/evaluate.py             # Independent G3 scorer
+│   ├── G4/evaluate.py             # Independent G4 consistency + CometKiwi QE scorer
+│   └── aggregate/
+│       ├── aggregate.py           # Cross-group summary, 4-step stats & figures (NO recomputation)
+│       ├── build_human_eval.py    # Builds 3-dimension, 3-rater Excel workbook
+│       └── analyze_human_eval.py  # Analyzes completed Excel workbook & plots Fig 2
+└── quality/                       # Generated outputs (mirrored per group + aggregate)
+    ├── G0..G3/                    # sentence_scores.csv, summary.csv, lowest15_*.csv, audit.json
+    ├── G4/                        # consistency_scores.csv, summary.csv, lowest15_*.csv, audit.json
+    └── aggregate/                 # Cross-group tables, stat_*.csv, statistical_report.md,
+                                   # data_quality_report.md, human_eval_100_3raters.xlsx, figures/
 ```
 
-## 2. 评测逻辑与概念边界
+---
 
-1. **G0–G3（Part A 参考译文匹配）**：以 `ref_cn` 为参考，独立计算 `chrF++`（`sacrebleu word_order=2`，内存去除字幕汉字间空格）与中文 `BERTScore-F1`（`bert-base-chinese`, `lang="zh"`, `rescale_with_baseline=False`）。两项指标独立报告，不混合成综合分，也不等同于人工 Adequacy/Fluency。
-2. **G4（Part B 抗噪一致性）**：比较 Google 翻译对“病句”与“规范句”的两份输出（`google_zh` vs. `google_clean_zh`）。**仅衡量输出稳定性/一致性，不能证明翻译正确**，且不与 G0–G3 混排。
-3. **人工评测与探索性指标**：`Adequacy`（1–5）与 `Fluency`（1–5）必须由三位组员独立评分；`Fluent but Inadequate Translation Rate = Count(Adequacy ≤ 2 且 Fluency ≥ 4) / 有效评分数` 为探索性指标，非标准化基准指标，必须同时报告分子、分母与比例。
+## 3. Running on RTX 5090 (Ubuntu / Windows)
 
-## 3. 逐组运行与检查命令
+### Step A: Create Python 3.10 or 3.11 Environment & Install Dependencies
 
-### 第一步：逐组独立运行自动评测（可任意单跑某一组排查）
+**Ubuntu (bash):**
 ```bash
-./experiment/.venv/bin/python ./experiment/scripts/step3_evaluate/G0/evaluate.py
-./experiment/.venv/bin/python ./experiment/scripts/step3_evaluate/G1/evaluate.py
-./experiment/.venv/bin/python ./experiment/scripts/step3_evaluate/G2/evaluate.py
-./experiment/.venv/bin/python ./experiment/scripts/step3_evaluate/G3/evaluate.py
-./experiment/.venv/bin/python ./experiment/scripts/step3_evaluate/G4/evaluate.py
+cd /path/to/LTSPresentation
+python3.11 -m venv .venv_5090
+source .venv_5090/bin/activate
+pip install --upgrade pip
+pip install torch --index-url https://download.pytorch.org/whl/cu128
+pip install -r experiment/scripts/step3_evaluate/requirements_5090.txt
 ```
 
-### 第二步：跨组汇总与出图（纯下游读取，不重算指标）
-```bash
-./experiment/.venv/bin/python ./experiment/scripts/step3_evaluate/aggregate/aggregate.py
+**Windows (PowerShell):**
+```powershell
+cd C:\path\to\LTSPresentation
+py -3.11 -m venv .venv_5090
+.\.venv_5090\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install torch --index-url https://download.pytorch.org/whl/cu128
+pip install -r experiment\scripts\step3_evaluate\requirements_5090.txt
 ```
 
-### 第三步：生成 100 句 3 人人工评测 Excel（`seed=42`，每组 20 句）
+### Step B: Authorize Gated Model `Unbabel/wmt22-cometkiwi-da` (Required for G4 QE)
+- `Unbabel/wmt22-comet-da` (G0–G3) is **ungated** and downloads automatically.
+- `Unbabel/wmt22-cometkiwi-da` (G4 QE) is a **gated** Hugging Face model:
+  1. Log in to Hugging Face and click **"Agree and access repository"** at:
+     `https://huggingface.co/Unbabel/wmt22-cometkiwi-da`
+  2. Authenticate once in your terminal:
+     ```bash
+     huggingface-cli login
+     ```
+     (Or set `HF_TOKEN=hf_xxx...` in your environment.)
+  *(If you do not authorize CometKiwi, `G4/evaluate.py` will print a clear warning and still finish consistency metrics cleanly.)*
+
+### Step C: One-Click Run (Full Pipeline including COMET-DA & CometKiwi QE)
 ```bash
-./experiment/.venv/bin/python ./experiment/scripts/step3_evaluate/aggregate/build_human_eval.py
+python experiment/scripts/step3_evaluate/run_all.py
 ```
 
-### 第四步：三人独立打分完成后，汇总人工统计并生成图 2
-```bash
-./experiment/.venv/bin/python ./experiment/scripts/step3_evaluate/aggregate/analyze_human_eval.py
-```
+### Useful Flags & Individual Scripts
+- **Run without COMET (e.g. quick check on macOS without `unbabel-comet`)**:
+  ```bash
+  python experiment/scripts/step3_evaluate/run_all.py --skip-comet
+  ```
+- **Re-run without overwriting completed human ratings Excel**:
+  ```bash
+  python experiment/scripts/step3_evaluate/run_all.py --skip-human-workbook
+  ```
+- **Run a single group independently**:
+  ```bash
+  python experiment/scripts/step3_evaluate/G0/evaluate.py
+  python experiment/scripts/step3_evaluate/G4/evaluate.py
+  python experiment/scripts/step3_evaluate/aggregate/aggregate.py
+  ```
+- **After all 3 teammates complete `human_eval_100_3raters.xlsx`**:
+  ```bash
+  python experiment/scripts/step3_evaluate/aggregate/analyze_human_eval.py
+  ```

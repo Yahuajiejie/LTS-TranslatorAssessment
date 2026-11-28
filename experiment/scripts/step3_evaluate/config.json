@@ -13,6 +13,18 @@
     "rescale_with_baseline": false,
     "batch_size": 32
   },
+  "comet": {
+    "da_model": "Unbabel/wmt22-comet-da",
+    "qe_model": "Unbabel/wmt22-cometkiwi-da",
+    "batch_size": 32,
+    "note_da": "Reference-based neural MT metric (src, mt, ref) used for G0-G3.",
+    "note_qe": "Reference-free QE metric (src, mt) used for G4 paired noisy-vs-clean quality estimation (HF gated model; requires HF_TOKEN / huggingface-cli login)."
+  },
+  "stats": {
+    "alpha": 0.05,
+    "n_bootstrap": 5000,
+    "ci_level": 0.95
+  },
   "groups": {
     "G0": {
       "label": "G0: Control (Formal Prose)",
@@ -36,7 +48,7 @@
       "part": "A"
     },
     "G3": {
-      "label": "G3: Colloquial & Slang",
+      "label": "G3: Colloquial Dialogue",
       "short_label": "G3\nColloquial",
       "file": "group3_translated.csv",
       "has_ref_cn": true,

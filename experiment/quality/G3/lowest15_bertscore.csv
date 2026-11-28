@@ -1,16 +1,16 @@
-﻿group,group_label,id,source_en,ref_cn,google_zh,slang_matched,corpus_source,word_count,chrf_pp,bertscore_f1
-G3,G3: Colloquial & Slang,G3_OS_0597,It would be better if he didn't show up.,我平均每场比赛得两次达阵 - 你一定是个大运动员,如果他不出现的话就更好了。,show up,OPUS OpenSubtitles (en-zh_cn),9,0.0,0.523717
-G3,G3: Colloquial & Slang,G3_OS_0119,"Sure, I'll come down. I'll come down. Give me a break will ya.","而我的钢制百叶窗,也没发挥作用",当然，我会下来。我会下来。让我休息一下好吗？,give me a break,OPUS OpenSubtitles (en-zh_cn),13,0.8711,0.542373
-G3,G3: Colloquial & Slang,G3_OS_0598,"If you intend to participate in the race, you have to get ready soon. Mess up?",克拉多克书店 任何学生都会告诉你在哪里,如果你打算参加比赛，就得尽快做好准备。搞砸了？,mess up,OPUS OpenSubtitles (en-zh_cn),16,0.7519,0.5628
-G3,G3: Colloquial & Slang,G3_OS_0225,"Don't get all serious now. Lighten up a itte,",哟看你一本正经的,现在别太认真了。点亮一点，,lighten up,OPUS OpenSubtitles (en-zh_cn),9,1.5873,0.576038
-G3,G3: Colloquial & Slang,G3_OS_0434,"Well, he ain't gonna do any more gouging when I get through with him.",很快他就什么都挖不了了,好吧，等我和他搞清楚后，他就不会再欺负人了。,ain't; gonna,OPUS OpenSubtitles (en-zh_cn),14,5.5005,0.607119
-G3,G3: Colloquial & Slang,G3_OS_0095,"Listen, I come on over there, I smack you right in the teeth.",告诉他，让他说清楚自己的生意,听着，我到那边来，我就打你的牙齿。,come on,OPUS OpenSubtitles (en-zh_cn),13,1.9569,0.609555
-G3,G3: Colloquial & Slang,G3_OS_0226,"Unable to see my dying mother, and tortured every day by Mnami, my lousy husband!",不能给母亲送终 还要在阿南面前忍气吞声,无法见到垂死的母亲，每天都被我的烂丈夫姆纳米折磨！,lousy,OPUS OpenSubtitles (en-zh_cn),15,2.2492,0.61348
-G3,G3: Colloquial & Slang,G3_OS_0989,"Well, you don't wanna go without a sweetheart to say goodbye to, do you?",在你走之前，让个女孩给你送行,好吧，你不想在没有一个心上人告别的情况下离开，是吗？,wanna,OPUS OpenSubtitles (en-zh_cn),14,3.4843,0.619759
-G3,G3: Colloquial & Slang,G3_OS_0116,Gimme a break! I never did anything to anybody!,"不,让我走吧,饶了我.",让我休息一下！我从来没有对任何人做过任何事！,gimme,OPUS OpenSubtitles (en-zh_cn),9,4.4182,0.620105
-G3,G3: Colloquial & Slang,G3_OS_1186,What's the idea of handing Vicky this line about making her a big shot?,为什么用成名来欺骗维姬？,给维琪讲这句让她成为大人物的台词有何想法？,big shot,OPUS OpenSubtitles (en-zh_cn),14,4.1408,0.62273
-G3,G3: Colloquial & Slang,G3_OS_0444,"Come on, let's take a little stroll where we can be by ourselves?",我们走走 找个方便说话的地方,来吧，我们去散散步，去哪里可以一个人呆着？,come on,OPUS OpenSubtitles (en-zh_cn),13,3.986,0.629052
-G3,G3: Colloquial & Slang,G3_OS_0506,"I'm really proud of my rich family, and I invite you in order to show off.",當然我很驕倣來自個富裕的家庭 當我邀請你們一起享用時 也給我機會表現我家的富裕,我真以自己的豪门为荣，特地请你来显摆。,show off,OPUS OpenSubtitles (en-zh_cn),16,1.7109,0.636165
-G3,G3: Colloquial & Slang,G3_OS_1159,Wouldn't be trying to get over it also keeps me in my place?,你不会想说 也让我谨守本分吧？,努力克服它难道不会让我留在原地吗？,get over it,OPUS OpenSubtitles (en-zh_cn),13,6.9933,0.657544
-G3,G3: Colloquial & Slang,G3_OS_0236,Shiraito gave up. She knew that there was no way out.,白丝自知性命难保也已经死了心,白井放弃了。她知道，已经没有退路了。,no way,OPUS OpenSubtitles (en-zh_cn),11,5.8615,0.659687
-G3,G3: Colloquial & Slang,G3_OS_0065,"Oh, now he is offended. He'll get over it.",看他那生气的样子,哦，现在他生气了。他会克服它的。,get over it,OPUS OpenSubtitles (en-zh_cn),9,7.6149,0.660853
+﻿group,group_label,id,source_en,ref_cn,google_zh,corpus_source,word_count,chrf_pp,bertscore_f1,comet_da
+G3,G3: Colloquial Dialogue,G3_OS_15204,"Yeah, and remember one word outta you, and you're out like a light.",别想着耍花招 要不就有你好看,是的，记住你说的一个词，你就会像一盏灯一样消失。,OPUS OpenSubtitles (en-zh_cn),13,1.8797,0.551368,
+G3,G3: Colloquial Dialogue,G3_OS_08369,I can't just let you go with nothing in your pockets.,你们不拿钱我就不放心 这是我的脾气,我不能让你口袋里空无一物就走。,OPUS OpenSubtitles (en-zh_cn),11,3.6166,0.59504,
+G3,G3: Colloquial Dialogue,G3_OS_15112,"Come, come, folks! The newspapers contain a full account, I believe!",好了好了 你们想知道什么自己看报纸,来吧，来吧，伙计们！我相信报纸上有完整的报道！,OPUS OpenSubtitles (en-zh_cn),11,4.1552,0.613492,
+G3,G3: Colloquial Dialogue,G3_OS_09774,"There's a brain behind that face of yours, isn't there?",没想到你还蛮有头脑的,你那张脸后面有一个大脑，不是吗？,OPUS OpenSubtitles (en-zh_cn),10,3.8265,0.622686,
+G3,G3: Colloquial Dialogue,G3_OS_10320,We'll get on a merry-go-round and never get off.,我们将永远开开心心的过,我们会坐上旋转木马，永远不会下车。,OPUS OpenSubtitles (en-zh_cn),11,7.2353,0.640346,
+G3,G3: Colloquial Dialogue,G3_OS_15951,What do I care? Did you see this stuff in the paper?,我才不管亚瑟呢 你有没有看到今天的报道？,我关心什么？你在报纸上看到过这些东西吗？,OPUS OpenSubtitles (en-zh_cn),12,5.2492,0.66607,
+G3,G3: Colloquial Dialogue,G3_OS_05693,"Now, look here, old girl. You married me for better or for worse.",你听我说， 你嫁给我就要同甘共苦,现在，看这里，老姑娘。你嫁给了我，无论是好是坏。,OPUS OpenSubtitles (en-zh_cn),13,7.0258,0.667042,
+G3,G3: Colloquial Dialogue,G3_OS_34961,"I suppose you've had a look at the pro, and he's desperately handsome, and you've conceived a schoolgirl crush on him.",知道了 我猜你已经看到教练了 他帅呆了 你肯定幻想着什么爱情故事吧,我想你已经看过这位职业选手了，他非常英俊，而且你已经对他产生了迷恋。,OPUS OpenSubtitles (en-zh_cn),21,7.5823,0.669269,
+G3,G3: Colloquial Dialogue,G3_OS_06657,"We're unreal, the three of us, trying to play jokes on nature.",我们三个人的关系很虚伪 简直是滑天下之大稽,我们三个人是不真实的，试图与大自然开玩笑。,OPUS OpenSubtitles (en-zh_cn),12,13.5317,0.67322,
+G3,G3: Colloquial Dialogue,G3_OS_34445,"You're on your way out, the lot of you, and good riddance!",你们真是无可救药 真高兴摆脱你们 ！,你们正在出去，你们很多人，祝你们摆脱困境！,OPUS OpenSubtitles (en-zh_cn),12,8.561,0.680701,
+G3,G3: Colloquial Dialogue,G3_OS_26590,I had to make the same decision you were asked to make today.,我也曾像你今天一样 要面临决定,我必须做出你今天被要求做出的同样决定。,OPUS OpenSubtitles (en-zh_cn),13,11.7796,0.681959,
+G3,G3: Colloquial Dialogue,G3_OS_35113,The only good view of the sea is from the west wing.,西翼的房间是唯一的无敌海景房,唯一能看到大海的好地方是从西翼。,OPUS OpenSubtitles (en-zh_cn),12,9.0767,0.685498,
+G3,G3: Colloquial Dialogue,G3_OS_30529,You think Ma's gonna starve that baby... just on account of fellas yellin' outside a gate?,妈也不会为了门外抗议的人群 让婴儿饿死,你认为妈妈会因为那些家伙在门外大喊大叫而饿死那个孩子吗？,OPUS OpenSubtitles (en-zh_cn),16,6.5039,0.68797,
+G3,G3: Colloquial Dialogue,G3_OS_08518,"By pure chance and luck, the small nearby restaurant she fled to was run by none other than young Shinzo and Nadeshiko.",事出偶然 附近有一对开面馆的年轻夫妇 正是新藏和抚子,纯属偶然和运气，她逃到附近的那家小餐馆正是由年轻的真三和抚子经营的。,OPUS OpenSubtitles (en-zh_cn),22,11.1668,0.696048,
+G3,G3: Colloquial Dialogue,G3_OS_26601,"When that deficiency bill comes up tomorrow, don't say a word.",当明天提出预算不足的议案时 什么都别说,当明天出现短缺账单时，不要说一句话。,OPUS OpenSubtitles (en-zh_cn),11,8.1291,0.697107,

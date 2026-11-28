@@ -1,0 +1,16 @@
+# Step 3 Evaluation Dependencies (Recommended Python 3.10 or 3.11 on RTX 5090 Ubuntu/Windows)
+# Install PyTorch with CUDA 12.8 first for RTX 5090 (Blackwell):
+#   pip install torch --index-url https://download.pytorch.org/whl/cu128
+# Then install the packages below:
+#   pip install -r requirements_5090.txt
+
+sacrebleu>=2.4.0
+bert-score>=0.3.13
+unbabel-comet>=2.2.2
+huggingface_hub>=0.23.0
+scipy>=1.11.0
+pandas>=2.1.0
+numpy>=1.26.0,<2.0.0
+matplotlib>=3.8.0
+openpyxl>=3.1.2
+tqdm>=4.66.0
