@@ -1,6 +1,6 @@
 # Step 3 Statistical Significance Analysis Report (G0–G3)
 
-- **Generated at**: `2026-11-28T17:46:46`
+- **Generated at**: `2026-11-28T18:16:28`
 - **Pipeline**: Step 1 Descriptive Statistics (Mean, SD, Median, IQR, 95% CI) → Step 2 Welch's One-Way ANOVA (+ Levene & Kruskal–Wallis diagnostics) → Step 3 Games–Howell Post-Hoc Pairwise Comparisons → Step 4 Effect Sizes (Welch ω² & Hedges' g) + 95% Bootstrap CIs.
 - **Scope**: Strictly compares G0–G3 (reference-based metrics). G4 is analyzed separately.
 

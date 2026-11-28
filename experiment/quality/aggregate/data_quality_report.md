@@ -1,6 +1,6 @@
 # Step 3 Data Quality Audit Report (Aggregated from G0–G4)
 
-- **Generated at**: `2026-11-28T17:46:46`
+- **Generated at**: `2026-11-28T18:16:28`
 - **Source**: Aggregated directly from per-group `audit.json` files (zero metric recomputation).
 - **Policy**: Zero rows were silently dropped; raw files in `./experiment/results/` were never modified.
 

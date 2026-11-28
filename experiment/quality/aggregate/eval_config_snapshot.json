@@ -1,5 +1,5 @@
 {
-  "aggregated_at": "2026-11-28T17:46:46",
+  "aggregated_at": "2026-11-28T18:16:28",
   "comet_da_present": true,
   "cometkiwi_qe_present": false,
   "per_group_runtime_snapshots": {
@@ -180,7 +180,7 @@
       }
     },
     "G4": {
-      "generated_at": "2026-11-28T17:46:39",
+      "generated_at": "2026-11-28T18:16:21",
       "python_version": "3.12.12",
       "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
       "cuda_available": true,
@@ -203,7 +203,7 @@
       },
       "comet_runtime": {
         "status": "skipped_error",
-        "error": "Failed to download `Unbabel/wmt22-cometkiwi-da`. If this is a gated model (e.g. wmt22-cometkiwi-da), accept the license at https://huggingface.co/Unbabel/wmt22-cometkiwi-da and run `huggingface-cli login` (or set environment variable HF_TOKEN). Original error: \"Model 'Unbabel/wmt22-cometkiwi-da' not supported by COMET.\" [HF_TOKEN env var is currently unset]"
+        "error": "Failed to download `Unbabel/wmt22-cometkiwi-da`. If this is a gated model (e.g. wmt22-cometkiwi-da), accept the license at https://huggingface.co/Unbabel/wmt22-cometkiwi-da and run `huggingface-cli login` (or set environment variable HF_TOKEN). Original error: \"Model 'Unbabel/wmt22-cometkiwi-da' not supported by COMET.\""
       },
       "package_versions": {
         "sacrebleu": "2.6.0",
