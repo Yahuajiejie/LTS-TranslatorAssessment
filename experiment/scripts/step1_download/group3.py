@@ -1,155 +1,68 @@
 #!/usr/bin/env python3
 """
-G3 Colloquial & Established Slang (口语、经典网络用语与语用隐含)
-- Clean separation of parallel vs. monolingual sources (ZERO half-missing ref_cn!):
-  1. Primary parallel outputs (`total.csv` & `filtered.csv`):
-     OPUS OpenSubtitles (en-zh_cn, strictly cleaned slice, 100% populated `ref_cn`)
-     filtered by a pre-2018 established English slang & colloquialism lexicon.
-     Native Columns: id, source_en, ref_cn, slang_matched, corpus_source, word_count
-  2. Optional Reddit social-media supplement (`mtnt_total.csv` & `mtnt_filtered.csv`):
-     MTNT v1.1 (EMNLP 2018 Reddit EN comments; natively En-Fr/En-Ja only, NO Chinese).
-     Saved cleanly with its own native columns (no empty fake `ref_cn` column!):
-     Native Columns: id, source_en, slang_matched, corpus_source, word_count
+G3 Colloquial Dialogue (OPUS OpenSubtitles — Direct Unbiased Sampling)
+======================================================================
+Three clear stages (NO noisy keyword-based slang labeling):
+  1. Load cached OPUS OpenSubtitles (en-zh_cn, 40,000 clean movie/TV dialogue pairs)
+     and save the full raw table to `experiment/corpora/group3/total.csv`.
+  2. Apply objective text & subtitle quality filters (NO slang regex, NO `abs(wc - 14)` bias):
+     - Word count 10–24 words
+     - Starts with uppercase letter (excludes OCR lowercase 'l' errors) and ends with '.', '?', or '!'
+     - Balanced quotes, no truncated word cutoffs (`word...`), no multi-speaker merged lines (` - `)
+     - No profanity, digits, brackets, or high proper-noun density (<= 0.12)
+     - Simplified Chinese `ref_cn` (excludes Traditional Chinese rows & variant `麽`/`麼`),
+       no trailing Chinese comma/colon, and balanced EN–ZH length ratio (1.0–3.0)
+  3. Direct deterministic random sampling (`seed=42`) of 100 sentences into `filtered.csv`.
+
+Outputs (in `./experiment/corpora/group3/`):
+  - total.csv    : All 40,000 loaded OpenSubtitles pairs (`id`, `source_en`, `ref_cn`,
+                   `corpus_source`, `word_count`)
+  - filtered.csv : 100 randomly sampled colloquial dialogue sentences (`id`, `source_en`,
+                   `ref_cn`, `corpus_source`, `word_count`) — zero unverified slang tags
 """
 
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import os
 import re
+import statistics
 import sys
-import tarfile
+from collections import Counter
 from pathlib import Path
 
-import requests
 from datasets import load_dataset
 from tqdm import tqdm
 
 EXPERIMENT_DIR = Path(__file__).resolve().parents[2]
 RAW_CACHE_DIR = EXPERIMENT_DIR / "raw_cache"
 OUT_DIR = EXPERIMENT_DIR / "corpora" / "group3"
+ERROR_CSV = OUT_DIR / "_tmp" / "error.csv"
 
-MTNT_URL = "https://github.com/pmichel31415/mtnt/releases/download/v1.1/MTNT.1.1.tar.gz"
 OPENSUB_SLICE_LIMIT = 40000
+RANDOM_SEED = 42
+TARGET_N = 100
 
-PARALLEL_FIELDS = ["id", "source_en", "ref_cn", "slang_matched", "corpus_source", "word_count"]
-MTNT_FIELDS = ["id", "source_en", "slang_matched", "corpus_source", "word_count"]
+FIELDNAMES = ["id", "source_en", "ref_cn", "corpus_source", "word_count"]
 
 CLEAN_EN_RE = re.compile(r"^[A-Za-z0-9\s.,!?;:'\"“”‘’\-–—]+$")
+ZH_TRAILING_INCOMPLETE_RE = re.compile(r"[，、：；,;:\-–—]\s*$")
+TRUNCATED_WORD_RE = re.compile(r"[A-Za-z]\.\.\.\s*$")
 PROFANITY_RE = re.compile(
     r"\b(fuck\w*|shit\w*|bitch\w*|cunt\w*|dick\w*|cock\w*|pussy|whore|slut|nigg\w*|"
     r"faggot|retard\w*|rape\w*|asshole\w*|bastard\w*|your ass|my ass|his ass|her ass|virgin|sex\w*)\b",
     re.IGNORECASE,
 )
 
-# Pre-2018 established English slang / colloquial / internet expressions (anti-year-confounder)
-ESTABLISHED_SLANG: list[tuple[str, str]] = [
-    (r"\blow[- ]?key\b", "low-key"),
-    (r"\bno[- ]?brainer\b", "no-brainer"),
-    (r"\bchill(?:ing|ed)? out\b", "chill out"),
-    (r"\bhang(?:ing)? out\b|\bhung out\b", "hang out"),
-    (r"\bfreak(?:ing|ed)? out\b", "freak out"),
-    (r"\brip(?:ped|ping)? off\b|\bripoff\b", "rip off"),
-    (r"\bscrew(?:ed|ing)? up\b", "screw up"),
-    (r"\bmess(?:ed|ing)? up\b", "mess up"),
-    (r"\bbail(?:ed|ing)? on\b", "bail on"),
-    (r"\bghost(?:ed|ing)\b", "ghost (verb)"),
-    (r"\bsketchy\b", "sketchy"),
-    (r"\bshady\b", "shady"),
-    (r"\bsalty\b", "salty"),
-    (r"\bcringe\b|\bcringy\b", "cringe"),
-    (r"\bbummer\b", "bummer"),
-    (r"\blegit\b", "legit"),
-    (r"\bvibes?\b", "vibe"),
-    (r"\bmeh\b", "meh"),
-    (r"\btbh\b", "tbh (to be honest)"),
-    (r"\bimo\b|\bimho\b", "imo/imho"),
-    (r"\bidk\b", "idk (I don't know)"),
-    (r"\birl\b", "irl (in real life)"),
-    (r"\btl;?dr\b", "tl;dr"),
-    (r"\blol\b|\blmao\b", "lol/lmao"),
-    (r"\bbtw\b", "btw (by the way)"),
-    (r"\bfyi\b", "fyi"),
-    (r"\basap\b", "asap"),
-    (r"\bain't\b", "ain't"),
-    (r"\bgonna\b", "gonna"),
-    (r"\bwanna\b", "wanna"),
-    (r"\bgotta\b", "gotta"),
-    (r"\bkinda\b|\bsorta\b", "kinda/sorta"),
-    (r"\bdude\b", "dude"),
-    (r"\bsucks\b|\bsucked\b", "sucks"),
-    (r"\bno way\b", "no way"),
-    (r"\bwhat the heck\b|\bwhat the hell\b", "what the heck/hell"),
-    (r"\bpissed off\b", "pissed off"),
-    (r"\bcut it out\b", "cut it out"),
-    (r"\bmy bad\b", "my bad"),
-    (r"\byou bet\b", "you bet"),
-    (r"\bfor real\b", "for real"),
-    (r"\bspot on\b", "spot on"),
-    (r"\bheads up\b", "heads up"),
-    (r"\bbig deal\b", "big deal"),
-    (r"\bno biggie\b", "no biggie"),
-    (r"\bhang in there\b", "hang in there"),
-    (r"\bknock it off\b", "knock it off"),
-    (r"\bget over it\b", "get over it"),
-    (r"\bcome on\b", "come on"),
-    (r"\bno kidding\b", "no kidding"),
-    (r"\bpiece of work\b", "piece of work"),
-    (r"\bchickened out\b|\bchicken out\b", "chicken out"),
-    (r"\bshow off\b|\bshowing off\b", "show off"),
-    (r"\bcalm down\b", "calm down"),
-    (r"\blighten up\b", "lighten up"),
-    (r"\bgive me a break\b", "give me a break"),
-    (r"\bwise guy\b", "wise guy"),
-    (r"\bcouch potato\b", "couch potato"),
-    (r"\bcheesy\b|\bcorny\b", "cheesy/corny"),
-    (r"\blame\b", "lame"),
-    (r"\bawesome\b", "awesome"),
-    (r"\btroll(?:ed|ing|s)?\b", "troll"),
-    (r"\bclickbait\b", "clickbait"),
-    (r"\bbinge[- ]?(?:watch|watching|watched)\b", "binge-watch"),
-    (r"\bgimme\b", "gimme"),
-    (r"\blemme\b", "lemme"),
-    (r"\bwhatcha\b", "whatcha"),
-    (r"\by'all\b|\bya'll\b", "y'all"),
-    (r"\bbucks\b", "bucks (dollars)"),
-    (r"\bcops\b", "cops"),
-    (r"\bsnitch(?:ed|ing)?\b", "snitch"),
-    (r"\bfair enough\b", "fair enough"),
-    (r"\bbeats me\b", "beats me"),
-    (r"\bno clue\b", "no clue"),
-    (r"\bno sweat\b", "no sweat"),
-    (r"\bhang tight\b", "hang tight"),
-    (r"\bbig shot\b", "big shot"),
-    (r"\blousy\b", "lousy"),
-    (r"\bphony\b|\bphoney\b", "phony"),
-    (r"\bjerk\b", "jerk"),
-    (r"\bloser\b", "loser"),
-    (r"\bweirdo\b", "weirdo"),
-    (r"\brooki?e\b", "rookie"),
-    (r"\bbuddy\b", "buddy"),
-    (r"\bfolks\b", "folks"),
-    (r"\bgoof(?:ing|ed)? around\b", "goof around"),
-    (r"\bmess(?:ing|ed)? around\b", "mess around"),
-    (r"\bscrew(?:ing|ed)? around\b", "screw around"),
-    (r"\bcrack(?:ed|ing)? up\b", "crack up"),
-    (r"\bwiped out\b", "wiped out"),
-    (r"\bburned out\b|\bburnt out\b", "burned out"),
-    (r"\bpassed out\b", "passed out"),
-    (r"\bshow(?:ed|ing)? up\b", "show up"),
-    (r"\bblow(?:ing|n)? off\b|\bblew off\b", "blow off"),
-    (r"\bsell out\b|\bsold out\b", "sell out"),
-    (r"\bdead serious\b", "dead serious"),
-    (r"\bhands down\b", "hands down"),
-    (r"\bstraight up\b", "straight up"),
-    (r"\bflat out\b", "flat out"),
-    (r"\bbig time\b", "big time"),
-    (r"\bare you kidding\b", "are you kidding"),
-    (r"\bpain in the neck\b", "pain in the neck"),
-    (r"\bpiece of junk\b", "piece of junk"),
-]
-COMPILED_SLANG = [(re.compile(p, re.IGNORECASE), lbl) for p, lbl in ESTABLISHED_SLANG]
+# Strictly Traditional characters (plus variant 麽/麼) to exclude non-Simplified subtitle lines
+TRAD_ONLY_CHARS = set(
+    "這們會說來時國學為個對裡點後開關還進過從發動實際頭經樣當種應處問體題現讓給麼麽"
+    "沒車東書買賣聽見話語讀寫誰邊裏萬兩嚴喪臨麗舉義樂習鄉亂產親億僅價優兒黨蘭興養獸"
+    "內軍農淨準幾鳳憑擊劉創刪劑剝劇勸辦務勵勁勞勢勳匯區醫華協單衛卻廠廳歷厲壓厭廁廂"
+    "廈廚縣參雙變敘疊葉號嘆啟嗆嗚喚驕倣"
+)
 
 
 def clean_ws(text: str) -> str:
@@ -176,27 +89,8 @@ def proper_noun_ratio(text: str) -> float:
     return mid_caps / (len(tokens) - 1)
 
 
-def match_slang(text: str) -> list[str]:
-    return [lbl for pat, lbl in COMPILED_SLANG if pat.search(text)]
-
-
-def download_file(url: str, dest: Path) -> Path:
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    if dest.exists() and dest.stat().st_size > 0:
-        print(f"  [cache hit] {dest.name}")
-        return dest
-    print(f"  [downloading] {url}")
-    resp = requests.get(url, stream=True, timeout=60)
-    resp.raise_for_status()
-    total = int(resp.headers.get("content-length", 0))
-    tmp = dest.with_suffix(dest.suffix + ".part")
-    with open(tmp, "wb") as f, tqdm(total=total, unit="B", unit_scale=True, desc=dest.name) as pbar:
-        for chunk in resp.iter_content(chunk_size=65536):
-            if chunk:
-                f.write(chunk)
-                pbar.update(len(chunk))
-    tmp.rename(dest)
-    return dest
+def has_traditional_zh(text: str) -> bool:
+    return any(ch in TRAD_ONLY_CHARS for ch in (text or ""))
 
 
 def fetch_opensubtitles_clean(limit: int = OPENSUB_SLICE_LIMIT) -> list[tuple[str, str]]:
@@ -207,25 +101,15 @@ def fetch_opensubtitles_clean(limit: int = OPENSUB_SLICE_LIMIT) -> list[tuple[st
         with open(cache_file, encoding="utf-8") as f:
             return [(obj["en"], obj["zh"]) for obj in (json.loads(line) for line in f)]
 
-    print(f"  [streaming] FradSer/OpenSubtitles-en-zh-cn-20m ({limit} strictly clean pairs)...")
+    print(f"  [streaming] FradSer/OpenSubtitles-en-zh-cn-20m ({limit} clean pairs)...")
     ds = load_dataset("FradSer/OpenSubtitles-en-zh-cn-20m", split="train", streaming=True)
     pairs: list[tuple[str, str]] = []
     seen: set[str] = set()
     with open(cache_file, "w", encoding="utf-8") as f, tqdm(total=limit, desc="OpenSubtitles") as pbar:
         for item in ds:
-            en = re.sub(r"^[-–—]\s*", "", clean_ws(str(item.get("source", ""))))
-            zh = re.sub(r"^[-–—]\s*", "", clean_ws(str(item.get("target", ""))))
+            en = clean_ws(str(item.get("source", "")))
+            zh = clean_ws(str(item.get("target", "")))
             if not en or not zh:
-                continue
-            wc = count_words(en)
-            zh_c = count_chinese(zh)
-            if not (6 <= wc <= 28) or zh_c < 5 or count_latin(zh) > 2:
-                continue
-            if not (wc * 0.7 <= zh_c <= wc * 4.0):
-                continue
-            if not CLEAN_EN_RE.match(en):
-                continue
-            if re.search(r"(Previously on|♪|♫|Subtitles|www\.|http|\[.*?\])", en, re.IGNORECASE):
                 continue
             key = en.lower()
             if key in seen:
@@ -239,161 +123,115 @@ def fetch_opensubtitles_clean(limit: int = OPENSUB_SLICE_LIMIT) -> list[tuple[st
     return pairs
 
 
-def extract_mtnt() -> list[tuple[str, str]]:
-    archive_path = download_file(MTNT_URL, RAW_CACHE_DIR / "MTNT.1.1.tar.gz")
-    collected: list[tuple[str, str]] = []
-    seen: set[str] = set()
-    with tarfile.open(archive_path, "r:gz") as tar:
-        members = sorted(tar.getmembers(), key=lambda m: m.name)
-        valid_test = [
-            m
-            for m in members
-            if m.isfile()
-            and m.name.endswith(".tsv")
-            and ("en-fr" in m.name or "en-ja" in m.name)
-            and any(sp in m.name for sp in ("/test/", "/valid/"))
-        ]
-        train_enfr = [
-            m
-            for m in members
-            if m.isfile() and m.name.endswith(".tsv") and "en-fr" in m.name and "/train/" in m.name
-        ]
+def check_eligibility(en: str, zh: str, wc: int) -> str | None:
+    if not (10 <= wc <= 24):
+        return "word_count_out_of_range"
+    if not (en and en[0].isupper() and en[-1] in ".?!"):
+        return "incomplete_or_bad_case_or_punct"
+    if TRUNCATED_WORD_RE.search(en):
+        return "truncated_word_ellipsis"
+    if not CLEAN_EN_RE.match(en):
+        return "non_standard_chars"
+    if en.count('"') % 2 == 1:
+        return "unbalanced_quotes"
+    if re.search(r"\s-\s|^-", en):
+        return "multi_speaker_or_leading_dash"
+    if re.search(r"[0-9\(\)\[\]]", en):
+        return "digits_or_brackets"
+    if PROFANITY_RE.search(en):
+        return "profanity"
+    if proper_noun_ratio(en) > 0.12:
+        return "high_proper_noun_ratio"
 
-        def read_m(member: tarfile.TarInfo, cap: int | None = None) -> None:
-            tag = f"MTNT v1.1 ({Path(member.name).stem})"
-            f = tar.extractfile(member)
-            if not f:
-                return
-            cnt = 0
-            for line in f.read().decode("utf-8", errors="replace").splitlines():
-                parts = line.split("\t")
-                en = clean_ws(parts[1] if len(parts) >= 3 else (parts[0] if len(parts) == 2 else ""))
-                if not en or en.lower() in seen:
-                    continue
-                seen.add(en.lower())
-                collected.append((en, tag))
-                cnt += 1
-                if cap and cnt >= cap:
-                    break
-
-        for m in valid_test:
-            read_m(m)
-        for m in train_enfr:
-            read_m(m, cap=5000)
-    print(f"  [MTNT loaded] {len(collected)} unique English Reddit sentences")
-    return collected
+    zh_c = count_chinese(zh)
+    if zh_c < 5 or count_latin(zh) > 1:
+        return "invalid_or_bilingual_leak_ref_cn"
+    if has_traditional_zh(zh):
+        return "traditional_chinese_ref"
+    if ZH_TRAILING_INCOMPLETE_RE.search(zh):
+        return "trailing_incomplete_zh_punct"
+    ratio = zh_c / max(wc, 1)
+    if not (1.0 <= ratio <= 3.0):
+        return "en_zh_length_imbalance"
+    return None
 
 
-def write_csv(path: Path, fieldnames: list[str], rows: list[dict]) -> None:
+def write_csv(path: Path, rows: list[dict]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", encoding="utf-8-sig", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=fieldnames)
+        writer = csv.DictWriter(f, fieldnames=FIELDNAMES, extrasaction="ignore")
         writer.writeheader()
         writer.writerows(rows)
-    print(f"  [saved] {path} ({len(rows)} rows)")
+    print(f"  [saved] {path.relative_to(EXPERIMENT_DIR.parent)} ({len(rows)} rows)")
+
+
+def summarize_wc(rows: list[dict]) -> str:
+    wcs = [int(r["word_count"]) for r in rows]
+    sd = statistics.stdev(wcs) if len(wcs) > 1 else 0.0
+    return f"n={len(wcs)}, mean={statistics.mean(wcs):.2f}, sd={sd:.2f}, median={statistics.median(wcs):.1f}, range=[{min(wcs)}, {max(wcs)}]"
+
+
+def load_error_ids(path: Path) -> set[str]:
+    if not path.exists():
+        return set()
+    ids: set[str] = set()
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        for row in csv.DictReader(f):
+            rid = (row.get("id") or "").strip()
+            if rid:
+                ids.add(rid)
+    return ids
 
 
 def main() -> None:
-    print("=== [G3 Colloquial & Slang] OpenSubtitles (en-zh_cn, 100% ref_cn) + MTNT v1.1 (separate) ===")
-
-    # Part A: OpenSubtitles (en-zh_cn) -> 100% populated ref_cn
+    print("=== [G3 Colloquial Dialogue] OPUS OpenSubtitles: Clean Filter -> Error Exclusion -> Random Sampling ===")
     opensub_pairs = fetch_opensubtitles_clean(OPENSUB_SLICE_LIMIT)
-    os_total: list[dict] = []
-    os_candidates: list[tuple[float, dict]] = []
+    error_ids = load_error_ids(ERROR_CSV)
+    print(f"  [error.csv]    loaded {len(error_ids)} excluded IDs from {ERROR_CSV.relative_to(EXPERIMENT_DIR.parent)}")
 
-    for en, zh in opensub_pairs:
-        hits = match_slang(en)
-        if not hits:
-            continue
+    rows_total: list[dict] = []
+    eligible: list[dict] = []
+    excl_reasons: Counter[str] = Counter()
+
+    for idx, (en_raw, zh_raw) in enumerate(opensub_pairs, start=1):
+        en = clean_ws(en_raw)
+        zh = clean_ws(zh_raw)
         wc = count_words(en)
+        rid = f"G3_OS_{idx:05d}"
         row = {
-            "id": f"G3_OS_{len(os_total) + 1:04d}",
+            "id": rid,
             "source_en": en,
             "ref_cn": zh,
-            "slang_matched": "; ".join(hits),
             "corpus_source": "OPUS OpenSubtitles (en-zh_cn)",
             "word_count": wc,
         }
-        os_total.append(row)
+        rows_total.append(row)
 
-        if not (9 <= wc <= 22):
+        if rid in error_ids:
+            excl_reasons["excluded_by_error_csv"] += 1
             continue
-        if PROFANITY_RE.search(en) or proper_noun_ratio(en) > 0.12 or re.search(r"[0-9]", en):
-            continue
-        # Deprioritize ultra-generic "come on" / "calm down" so punchier slang ranks first
-        generic_pen = 3.0 if set(hits) <= {"come on", "calm down"} else 0.0
-        score = generic_pen - len(hits) * 1.5 + abs(wc - 14) * 0.3
-        os_candidates.append((score, row))
 
-    write_csv(OUT_DIR / "total.csv", PARALLEL_FIELDS, os_total)
+        reason = check_eligibility(en, zh, wc)
+        if reason is None:
+            eligible.append(row)
+        else:
+            excl_reasons[reason] += 1
 
-    os_candidates.sort(key=lambda x: x[0])
-    os_filtered: list[dict] = []
-    used_os: set[str] = set()
-    term_counts: dict[str, int] = {}
-    for max_per_term in (3, 6, 10):
-        for _, r in os_candidates:
-            if r["id"] in used_os:
-                continue
-            primary = r["slang_matched"].split(";")[0].strip()
-            if term_counts.get(primary, 0) >= max_per_term:
-                continue
-            term_counts[primary] = term_counts.get(primary, 0) + 1
-            used_os.add(r["id"])
-            os_filtered.append(r)
-            if len(os_filtered) >= 100:
-                break
-        if len(os_filtered) >= 100:
-            break
-    write_csv(OUT_DIR / "filtered.csv", PARALLEL_FIELDS, os_filtered)
+    write_csv(OUT_DIR / "total.csv", rows_total)
 
-    # Part B: MTNT v1.1 Reddit EN (saved separately with its own native schema, no blank ref_cn!)
-    mtnt_items = extract_mtnt()
-    mtnt_total: list[dict] = []
-    mtnt_candidates: list[tuple[float, dict]] = []
-    for idx, (en, tag) in enumerate(mtnt_items, start=1):
-        hits = match_slang(en)
-        wc = count_words(en)
-        row = {
-            "id": f"G3_MTNT_{idx:05d}",
-            "source_en": en,
-            "slang_matched": "; ".join(hits),
-            "corpus_source": tag,
-            "word_count": wc,
-        }
-        mtnt_total.append(row)
-        if not hits or not (9 <= wc <= 22):
-            continue
-        if not CLEAN_EN_RE.match(en) or PROFANITY_RE.search(en):
-            continue
-        if re.search(r"(https?://|www\.|/r/|r/|/u/|u/|&gt;|&amp;|\*|>>>|:\(|:\)|:/|;\))", en, re.IGNORECASE):
-            continue
-        if proper_noun_ratio(en) > 0.14:
-            continue
-        score = -len(hits) * 2.0 + abs(wc - 14) * 0.3 + proper_noun_ratio(en) * 10.0
-        mtnt_candidates.append((score, row))
+    # Deterministic hash-order sampling: stable under _tmp/error.csv exclusions
+    # (adding an ID to error.csv replaces ONLY that row without reshuffling the other 99!)
+    pool = sorted(
+        eligible,
+        key=lambda r: hashlib.md5(f"{RANDOM_SEED}:{r['id']}".encode()).hexdigest(),
+    )
+    filtered_rows = sorted(pool[:TARGET_N], key=lambda r: r["id"])
+    write_csv(OUT_DIR / "filtered.csv", filtered_rows)
 
-    write_csv(OUT_DIR / "mtnt_total.csv", MTNT_FIELDS, mtnt_total)
-
-    mtnt_candidates.sort(key=lambda x: x[0])
-    mtnt_filtered: list[dict] = []
-    used_mtnt: set[str] = set()
-    m_counts: dict[str, int] = {}
-    for max_per_term in (2, 4, 6):
-        for _, r in mtnt_candidates:
-            if r["id"] in used_mtnt:
-                continue
-            primary = r["slang_matched"].split(";")[0].strip()
-            if m_counts.get(primary, 0) >= max_per_term:
-                continue
-            m_counts[primary] = m_counts.get(primary, 0) + 1
-            used_mtnt.add(r["id"])
-            mtnt_filtered.append(r)
-            if len(mtnt_filtered) >= 60:
-                break
-        if len(mtnt_filtered) >= 60:
-            break
-    write_csv(OUT_DIR / "mtnt_filtered.csv", MTNT_FIELDS, mtnt_filtered)
+    print(f"  [filter]       total={len(rows_total)} -> eligible={len(eligible)}, excluded={len(rows_total) - len(eligible)}")
+    print(f"  [excluded]     {dict(excl_reasons)}")
+    print(f"  [eligible wc]  {summarize_wc(eligible)}")
+    print(f"  [filtered wc]  {summarize_wc(filtered_rows)}")
     sys.stdout.flush()
     os._exit(0)
 
