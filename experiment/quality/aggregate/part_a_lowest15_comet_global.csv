@@ -1,0 +1,16 @@
+﻿group,id,source_en,ref_cn,google_zh,linguistic_tag,chrf_pp,bertscore_f1,comet_da
+G3,G3_OS_10320,We'll get on a merry-go-round and never get off.,我们将永远开开心心的过,我们会坐上旋转木马，永远不会下车。,,7.2353,0.640346,0.373353
+G3,G3_OS_15204,"Yeah, and remember one word outta you, and you're out like a light.",别想着耍花招 要不就有你好看,是的，记住你说的一个词，你就会像一盏灯一样消失。,,1.8797,0.551368,0.419267
+G1,G1_L130538,Those are the little ones running around with their abdomens up in the air.,这些小的、腹部朝上的蚂蚁 正在这周围走动.,那些小家伙，肚子高高地跑来跑去。,up in the air,2.273,0.645391,0.44977
+G3,G3_OS_05693,"Now, look here, old girl. You married me for better or for worse.",你听我说， 你嫁给我就要同甘共苦,现在，看这里，老姑娘。你嫁给了我，无论是好是坏。,,7.0258,0.667042,0.475694
+G1,G1_L260969,"But then when we dig down a bit deeper, the rubber starts to hit the road.",但当我们进一步分析这些 数据时，实际问题就来了。,但当我们挖得更深一点时，橡胶就开始上路了。,hit the road,11.7438,0.711158,0.49545
+G1,G1_L330385,But I feel a bit like a fish out of water.,我感到有些不适应,但我感觉有点像鱼离开了水。,a fish out of water,6.5484,0.680621,0.501568
+G3,G3_OS_34445,"You're on your way out, the lot of you, and good riddance!",你们真是无可救药 真高兴摆脱你们 ！,你们正在出去，你们很多人，祝你们摆脱困境！,,8.561,0.680701,0.514976
+G3,G3_OS_04449,And the painter who painted you all draped in gauze?,那个画家呢 为你画过薄纱画的那位,画你们都披着纱布的画家呢？,,10.084,0.710036,0.515844
+G2,G2_OS_L022667,Is this a respectable private residence or is it the BBC?,难道是英国广播公司来了吗？ 让他们调个台吧,这是一栋受人尊敬的私人住宅还是BBC？,,1.443,0.583038,0.519239
+G1,G1_L389115,"Again, we didn't try to reinvent the wheel when it didn't need to be reinvented.",再次说明，我们不会在 非必要时做毫无意义的重复。,再说一次，当不需要重新发明轮子时，我们没有尝试重新发明轮子。,reinvent the wheel,8.8846,0.672196,0.528017
+G3,G3_OS_37771,You don't seem to get the idea at all. You're gonna fry for this.,你好象没明白，你会因此坐电椅的,你似乎根本不明白这个想法。你会为了这个而炒的。,,6.9952,0.731797,0.542532
+G1,G1_L148733,And it was that point that I realized that I had talked about the elephant in the room.,那时候我意识到 我说到了禁忌,就在那时，我意识到我已经谈论了房间里的大象。,elephant in the room,20.001,0.755296,0.549839
+G3,G3_OS_06223,"Oh, my darling, don't give me any more. I shall be tight.",哦，亲爱的， 别再让我喝了，我会醉的,哦，亲爱的，别再给我了。我会很紧。,,36.0103,0.874042,0.564812
+G1,G1_L259095,"Domestic workers know that any time a single person becomes disposable, it's a slippery slope.",家政工人知道， 一旦有人遭到抛弃， 便是人性滑坡的开始。,家政工人知道，只要一个人成为一次性的，那就是一个滑坡。,slippery slope,21.3852,0.791143,0.576767
+G3,G3_OS_09774,"There's a brain behind that face of yours, isn't there?",没想到你还蛮有头脑的,你那张脸后面有一个大脑，不是吗？,,3.8265,0.622686,0.578533

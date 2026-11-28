@@ -1,2 +1,2 @@
 ﻿group,group_label,n,chrf_pp_mean,chrf_pp_std,chrf_pp_median,chrf_pp_iqr,chrf_pp_min,chrf_pp_max,bertscore_f1_mean,bertscore_f1_std,bertscore_f1_median,bertscore_f1_iqr,bertscore_f1_min,bertscore_f1_max,comet_da_mean,comet_da_std,comet_da_median,comet_da_iqr,comet_da_min,comet_da_max
-G1,G1: Idioms in Context,100,22.3526,14.2177,20.0495,14.3209,2.1008,74.6573,0.805827,0.086195,0.822666,0.129137,0.552925,0.970842,,,,,,
+G1,G1: Idioms in Context,100,22.3526,14.2177,20.0495,14.3209,2.1008,74.6573,0.805828,0.086195,0.822666,0.129137,0.552925,0.970842,0.804524,0.11596,0.840674,0.141183,0.44977,0.963372
