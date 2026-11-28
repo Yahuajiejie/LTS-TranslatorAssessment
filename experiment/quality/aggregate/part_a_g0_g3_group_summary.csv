@@ -1,0 +1,5 @@
+﻿group,group_label,n,chrf_pp_mean,chrf_pp_std,chrf_pp_median,chrf_pp_min,chrf_pp_max,bertscore_f1_mean,bertscore_f1_std,bertscore_f1_median,bertscore_f1_min,bertscore_f1_max
+G0,G0: Control (Formal Prose),100,36.5651,14.4291,35.5662,7.7789,100.0,0.891168,0.050457,0.897838,0.762926,1.0
+G1,G1: Idioms in Context,100,21.4095,13.3654,19.7566,2.273,67.2081,0.801945,0.085181,0.810666,0.601553,0.989419
+G2,G2: Unconventional Syntax,100,22.0825,10.356,20.8417,4.9251,50.4249,0.819496,0.063238,0.818078,0.674369,0.967479
+G3,G3: Colloquial & Slang,100,15.0701,10.7805,12.9048,0.0,50.5605,0.742823,0.083178,0.748219,0.523717,0.941586

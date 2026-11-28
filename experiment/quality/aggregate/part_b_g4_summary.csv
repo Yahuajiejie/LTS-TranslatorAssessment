@@ -1,0 +1,2 @@
+﻿group,metric_scope,n_pairs,exact_output_match_count,exact_output_match_rate,chrf_pp_consistency_mean,chrf_pp_consistency_std,chrf_pp_consistency_median,chrf_pp_consistency_min,chrf_pp_consistency_max,bertscore_f1_consistency_mean,bertscore_f1_consistency_std,bertscore_f1_consistency_median,bertscore_f1_consistency_min,bertscore_f1_consistency_max
+G4,Output Consistency Only (google_zh vs google_clean_zh; does NOT prove correctness),100,12,0.12,56.6263,21.5262,52.8638,19.7767,100.0,0.933184,0.04547,0.934107,0.819261,1.0

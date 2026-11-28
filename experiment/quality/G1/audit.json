@@ -1,0 +1,48 @@
+{
+  "audit": {
+    "group": "G1",
+    "file": "group1_translated.csv",
+    "evaluation_type": "reference_based (Part A)",
+    "rows": 100,
+    "duplicate_ids": 0,
+    "empty_critical_cells": 0,
+    "non_zh_outputs": 0,
+    "ref_cn_cjk_space_count": 41,
+    "ref_cn_traditional_char_count": 2,
+    "ref_cn_traditional_char_ids": [
+      "G1_0043",
+      "G1_0409"
+    ]
+  },
+  "runtime": {
+    "generated_at": "2026-11-28T12:05:58",
+    "python_version": "3.13.13",
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "random_seed": 42,
+    "chrf_config": {
+      "word_order": 2,
+      "beta": 2,
+      "remove_cjk_internal_whitespace": true
+    },
+    "bertscore_runtime": {
+      "model_type": "bert-base-chinese",
+      "lang": "zh",
+      "num_layers": 8,
+      "rescale_with_baseline": false,
+      "tokenizer_class": "BertTokenizer",
+      "tokenizer_vocab_size": 21128,
+      "tokenizer_name_or_path": "bert-base-chinese",
+      "device_used": "mps"
+    },
+    "package_versions": {
+      "sacrebleu": "2.6.0",
+      "bert_score": "0.3.12",
+      "transformers": "5.24.1",
+      "torch": "2.15.0",
+      "pandas": "3.1.1",
+      "numpy": "2.5.5",
+      "matplotlib": "3.11.2",
+      "openpyxl": "3.1.5"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+﻿group,group_label,id,source_en,ref_cn,google_zh,slang_matched,corpus_source,word_count,chrf_pp,bertscore_f1
+G3,G3: Colloquial & Slang,G3_OS_0597,It would be better if he didn't show up.,我平均每场比赛得两次达阵 - 你一定是个大运动员,如果他不出现的话就更好了。,show up,OPUS OpenSubtitles (en-zh_cn),9,0.0,0.523717
+G3,G3: Colloquial & Slang,G3_OS_0119,"Sure, I'll come down. I'll come down. Give me a break will ya.","而我的钢制百叶窗,也没发挥作用",当然，我会下来。我会下来。让我休息一下好吗？,give me a break,OPUS OpenSubtitles (en-zh_cn),13,0.8711,0.542373
+G3,G3: Colloquial & Slang,G3_OS_0598,"If you intend to participate in the race, you have to get ready soon. Mess up?",克拉多克书店 任何学生都会告诉你在哪里,如果你打算参加比赛，就得尽快做好准备。搞砸了？,mess up,OPUS OpenSubtitles (en-zh_cn),16,0.7519,0.5628
+G3,G3: Colloquial & Slang,G3_OS_0225,"Don't get all serious now. Lighten up a itte,",哟看你一本正经的,现在别太认真了。点亮一点，,lighten up,OPUS OpenSubtitles (en-zh_cn),9,1.5873,0.576038
+G3,G3: Colloquial & Slang,G3_OS_0434,"Well, he ain't gonna do any more gouging when I get through with him.",很快他就什么都挖不了了,好吧，等我和他搞清楚后，他就不会再欺负人了。,ain't; gonna,OPUS OpenSubtitles (en-zh_cn),14,5.5005,0.607119
+G3,G3: Colloquial & Slang,G3_OS_0095,"Listen, I come on over there, I smack you right in the teeth.",告诉他，让他说清楚自己的生意,听着，我到那边来，我就打你的牙齿。,come on,OPUS OpenSubtitles (en-zh_cn),13,1.9569,0.609555
+G3,G3: Colloquial & Slang,G3_OS_0226,"Unable to see my dying mother, and tortured every day by Mnami, my lousy husband!",不能给母亲送终 还要在阿南面前忍气吞声,无法见到垂死的母亲，每天都被我的烂丈夫姆纳米折磨！,lousy,OPUS OpenSubtitles (en-zh_cn),15,2.2492,0.61348
+G3,G3: Colloquial & Slang,G3_OS_0989,"Well, you don't wanna go without a sweetheart to say goodbye to, do you?",在你走之前，让个女孩给你送行,好吧，你不想在没有一个心上人告别的情况下离开，是吗？,wanna,OPUS OpenSubtitles (en-zh_cn),14,3.4843,0.619759
+G3,G3: Colloquial & Slang,G3_OS_0116,Gimme a break! I never did anything to anybody!,"不,让我走吧,饶了我.",让我休息一下！我从来没有对任何人做过任何事！,gimme,OPUS OpenSubtitles (en-zh_cn),9,4.4182,0.620105
+G3,G3: Colloquial & Slang,G3_OS_1186,What's the idea of handing Vicky this line about making her a big shot?,为什么用成名来欺骗维姬？,给维琪讲这句让她成为大人物的台词有何想法？,big shot,OPUS OpenSubtitles (en-zh_cn),14,4.1408,0.62273
+G3,G3: Colloquial & Slang,G3_OS_0444,"Come on, let's take a little stroll where we can be by ourselves?",我们走走 找个方便说话的地方,来吧，我们去散散步，去哪里可以一个人呆着？,come on,OPUS OpenSubtitles (en-zh_cn),13,3.986,0.629052
+G3,G3: Colloquial & Slang,G3_OS_0506,"I'm really proud of my rich family, and I invite you in order to show off.",當然我很驕倣來自個富裕的家庭 當我邀請你們一起享用時 也給我機會表現我家的富裕,我真以自己的豪门为荣，特地请你来显摆。,show off,OPUS OpenSubtitles (en-zh_cn),16,1.7109,0.636165
+G3,G3: Colloquial & Slang,G3_OS_1159,Wouldn't be trying to get over it also keeps me in my place?,你不会想说 也让我谨守本分吧？,努力克服它难道不会让我留在原地吗？,get over it,OPUS OpenSubtitles (en-zh_cn),13,6.9933,0.657544
+G3,G3: Colloquial & Slang,G3_OS_0236,Shiraito gave up. She knew that there was no way out.,白丝自知性命难保也已经死了心,白井放弃了。她知道，已经没有退路了。,no way,OPUS OpenSubtitles (en-zh_cn),11,5.8615,0.659687
+G3,G3: Colloquial & Slang,G3_OS_0065,"Oh, now he is offended. He'll get over it.",看他那生气的样子,哦，现在他生气了。他会克服它的。,get over it,OPUS OpenSubtitles (en-zh_cn),9,7.6149,0.660853

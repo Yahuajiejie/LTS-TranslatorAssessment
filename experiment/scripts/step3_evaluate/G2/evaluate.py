@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""
+G2 Independent Evaluation Script — Unconventional Syntax (OpenSubtitles + TED2020 + Classic Syntax)
+===================================================================================================
+- Input  (read-only): ./experiment/results/group2_translated.csv
+- Output directory  : ./experiment/quality/G2/
+- Evaluation logic  : Reference-based (google_zh vs. ref_cn)
+    1) chrF++ (sacrebleu word_order=2; strips subtitle CJK line-break spaces in memory)
+    2) BERTScore-F1 (Chinese pretrained model: bert-base-chinese)
+  Preserves G2-specific column: `syntax_type`.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+STEP3_DIR = Path(__file__).resolve().parents[1]
+if str(STEP3_DIR) not in sys.path:
+    sys.path.insert(0, str(STEP3_DIR))
+
+import pandas as pd
+
+from common.audit_utils import audit_reference_group
+from common.io_utils import (
+    QUALITY_DIR,
+    RESULTS_DIR,
+    collect_runtime_snapshot,
+    load_config,
+    read_csv_rows,
+    write_csv_df,
+    write_json,
+)
+from common.metrics import (
+    build_chinese_bert_scorer,
+    compute_bertscore_f1,
+    compute_sentence_chrf_pp,
+    summarize_series,
+)
+
+GROUP_KEY = "G2"
+INPUT_FILE = "group2_translated.csv"
+OUT_DIR = QUALITY_DIR / GROUP_KEY
+
+
+def main() -> None:
+    print(f"=== [{GROUP_KEY}] Evaluating {INPUT_FILE} (Reference-Based: google_zh vs. ref_cn) ===")
+    cfg = load_config()
+    gmeta = cfg["groups"][GROUP_KEY]
+    chrf_cfg = cfg["chrf"]
+    bs_cfg = cfg["bertscore"]
+    top_k = int(cfg["top_k_lowest"])
+
+    # 1. Read G2 data independently (read-only)
+    _, rows = read_csv_rows(RESULTS_DIR / INPUT_FILE)
+    audit_info = audit_reference_group(GROUP_KEY, INPUT_FILE, rows)
+
+    # 2. Extract hypothesis & reference lists explicitly
+    hyps = [r["google_zh"] for r in rows]
+    refs = [r["ref_cn"] for r in rows]
+
+    # 3. Compute chrF++ and Chinese BERTScore-F1 separately
+    chrf_scores = compute_sentence_chrf_pp(
+        hyps=hyps,
+        refs=refs,
+        word_order=chrf_cfg["word_order"],
+        beta=chrf_cfg["beta"],
+        remove_cjk_spaces=chrf_cfg["remove_cjk_internal_whitespace"],
+    )
+    scorer, bert_meta = build_chinese_bert_scorer(cfg)
+    bs_scores = compute_bertscore_f1(
+        scorer=scorer, hyps=hyps, refs=refs, batch_size=bs_cfg["batch_size"]
+    )
+
+    # 4. Build G2 sentence-level DataFrame (preserving syntax_type)
+    records = []
+    for r, sc_chrf, sc_bs in zip(rows, chrf_scores, bs_scores):
+        records.append(
+            {
+                "group": GROUP_KEY,
+                "group_label": gmeta["label"],
+                "id": r["id"],
+                "source_en": r["source_en"],
+                "ref_cn": r["ref_cn"],
+                "google_zh": r["google_zh"],
+                "syntax_type": r["syntax_type"],
+                "corpus_source": r["corpus_source"],
+                "word_count": int(r["word_count"]),
+                "chrf_pp": sc_chrf,
+                "bertscore_f1": sc_bs,
+            }
+        )
+    df_sent = pd.DataFrame(records)
+    write_csv_df(df_sent, OUT_DIR / "sentence_scores.csv")
+
+    # 5. Compute G2 summary stats
+    chrf_stats = summarize_series(df_sent["chrf_pp"], decimals=4)
+    bs_stats = summarize_series(df_sent["bertscore_f1"], decimals=6)
+    df_sum = pd.DataFrame(
+        [
+            {
+                "group": GROUP_KEY,
+                "group_label": gmeta["label"],
+                "n": len(df_sent),
+                "chrf_pp_mean": chrf_stats["mean"],
+                "chrf_pp_std": chrf_stats["std"],
+                "chrf_pp_median": chrf_stats["median"],
+                "chrf_pp_min": chrf_stats["min"],
+                "chrf_pp_max": chrf_stats["max"],
+                "bertscore_f1_mean": bs_stats["mean"],
+                "bertscore_f1_std": bs_stats["std"],
+                "bertscore_f1_median": bs_stats["median"],
+                "bertscore_f1_min": bs_stats["min"],
+                "bertscore_f1_max": bs_stats["max"],
+            }
+        ]
+    )
+    write_csv_df(df_sum, OUT_DIR / "summary.csv")
+
+    # 6. Export G2 lowest Top 15 per metric
+    write_csv_df(
+        df_sent.sort_values("chrf_pp", ascending=True).head(top_k),
+        OUT_DIR / "lowest15_chrf.csv",
+    )
+    write_csv_df(
+        df_sent.sort_values("bertscore_f1", ascending=True).head(top_k),
+        OUT_DIR / "lowest15_bertscore.csv",
+    )
+
+    # 7. Save G2 audit & runtime snapshot
+    audit_payload = {
+        "audit": audit_info,
+        "runtime": collect_runtime_snapshot(cfg, bert_meta),
+    }
+    write_json(audit_payload, OUT_DIR / "audit.json")
+
+    print(
+        f"  [{GROUP_KEY} summary] n={len(df_sent)} | "
+        f"chrF++={chrf_stats['mean']:.4f} (±{chrf_stats['std']:.4f}) | "
+        f"BERTScore-F1={bs_stats['mean']:.6f} (±{bs_stats['std']:.6f})"
+    )
+
+
+if __name__ == "__main__":
+    main()

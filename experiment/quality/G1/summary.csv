@@ -1,0 +1,2 @@
+﻿group,group_label,n,chrf_pp_mean,chrf_pp_std,chrf_pp_median,chrf_pp_min,chrf_pp_max,bertscore_f1_mean,bertscore_f1_std,bertscore_f1_median,bertscore_f1_min,bertscore_f1_max
+G1,G1: Idioms in Context,100,21.4095,13.3654,19.7566,2.273,67.2081,0.801945,0.085181,0.810666,0.601553,0.989419

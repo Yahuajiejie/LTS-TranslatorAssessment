@@ -1,0 +1,16 @@
+﻿group,id,source_en,ref_cn,google_zh,linguistic_tag,chrf_pp,bertscore_f1
+G3,G3_OS_0597,It would be better if he didn't show up.,我平均每场比赛得两次达阵 - 你一定是个大运动员,如果他不出现的话就更好了。,show up,0.0,0.523717
+G3,G3_OS_0598,"If you intend to participate in the race, you have to get ready soon. Mess up?",克拉多克书店 任何学生都会告诉你在哪里,如果你打算参加比赛，就得尽快做好准备。搞砸了？,mess up,0.7519,0.5628
+G3,G3_OS_0119,"Sure, I'll come down. I'll come down. Give me a break will ya.","而我的钢制百叶窗,也没发挥作用",当然，我会下来。我会下来。让我休息一下好吗？,give me a break,0.8711,0.542373
+G3,G3_OS_0225,"Don't get all serious now. Lighten up a itte,",哟看你一本正经的,现在别太认真了。点亮一点，,lighten up,1.5873,0.576038
+G3,G3_OS_0506,"I'm really proud of my rich family, and I invite you in order to show off.",當然我很驕倣來自個富裕的家庭 當我邀請你們一起享用時 也給我機會表現我家的富裕,我真以自己的豪门为荣，特地请你来显摆。,show off,1.7109,0.636165
+G3,G3_OS_0095,"Listen, I come on over there, I smack you right in the teeth.",告诉他，让他说清楚自己的生意,听着，我到那边来，我就打你的牙齿。,come on,1.9569,0.609555
+G3,G3_OS_0226,"Unable to see my dying mother, and tortured every day by Mnami, my lousy husband!",不能给母亲送终 还要在阿南面前忍气吞声,无法见到垂死的母亲，每天都被我的烂丈夫姆纳米折磨！,lousy,2.2492,0.61348
+G1,G1_0212,Those are the little ones running around with their abdomens up in the air.,这些小的、腹部朝上的蚂蚁 正在这周围走动.,那些小家伙，肚子高高地跑来跑去。,up in the air,2.273,0.645391
+G3,G3_OS_0136,"Come on, now. Don't you get to worrying. I'll get you out of this somehow.",好了 你别烦恼了 我想办法带你离开这里,来吧，现在。你不用担心。我会以某种方式让你摆脱困境。,come on,2.2796,0.675866
+G1,G1_0555,But then he talked up the silver lining that he took away from the loss.,但紧接着，他讲起了 这次不幸中之大幸,但随后他谈到了他从损失中得到的一线希望。,silver lining,3.2468,0.72376
+G1,G1_0088,So it's a thousand billion; six billion is a drop in the bucket.,也就是 10 亿的 1000 倍， 6 亿 就如沧海一粟。,所以是一千亿；六十亿只是杯水车薪。,drop in the bucket,3.4014,0.719868
+G3,G3_OS_0989,"Well, you don't wanna go without a sweetheart to say goodbye to, do you?",在你走之前，让个女孩给你送行,好吧，你不想在没有一个心上人告别的情况下离开，是吗？,wanna,3.4843,0.619759
+G3,G3_OS_0444,"Come on, let's take a little stroll where we can be by ourselves?",我们走走 找个方便说话的地方,来吧，我们去散散步，去哪里可以一个人呆着？,come on,3.986,0.629052
+G3,G3_OS_1186,What's the idea of handing Vicky this line about making her a big shot?,为什么用成名来欺骗维姬？,给维琪讲这句让她成为大人物的台词有何想法？,big shot,4.1408,0.62273
+G1,G1_0095,"They'll make their own decisions about who to shoot and who not to shoot, without a human in the loop.",在完全没有人类智慧参与的情况下 因此建议是这样的，,他们将自行决定射击谁和不射击谁，而无需人类参与。,in the loop,4.2184,0.6354

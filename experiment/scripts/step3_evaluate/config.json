@@ -1,0 +1,61 @@
+{
+  "random_seed": 42,
+  "human_sample_per_group": 20,
+  "top_k_lowest": 15,
+  "chrf": {
+    "word_order": 2,
+    "beta": 2,
+    "remove_cjk_internal_whitespace": true
+  },
+  "bertscore": {
+    "model_type": "bert-base-chinese",
+    "lang": "zh",
+    "rescale_with_baseline": false,
+    "batch_size": 32
+  },
+  "groups": {
+    "G0": {
+      "label": "G0: Control (Formal Prose)",
+      "short_label": "G0\nControl",
+      "file": "control_translated.csv",
+      "has_ref_cn": true,
+      "part": "A"
+    },
+    "G1": {
+      "label": "G1: Idioms in Context",
+      "short_label": "G1\nIdioms",
+      "file": "group1_translated.csv",
+      "has_ref_cn": true,
+      "part": "A"
+    },
+    "G2": {
+      "label": "G2: Unconventional Syntax",
+      "short_label": "G2\nSyntax",
+      "file": "group2_translated.csv",
+      "has_ref_cn": true,
+      "part": "A"
+    },
+    "G3": {
+      "label": "G3: Colloquial & Slang",
+      "short_label": "G3\nColloquial",
+      "file": "group3_translated.csv",
+      "has_ref_cn": true,
+      "part": "A"
+    },
+    "G4": {
+      "label": "G4: Noisy / Ungrammatical",
+      "short_label": "G4\nNoisy",
+      "file": "group4_translated.csv",
+      "has_ref_cn": false,
+      "part": "B"
+    }
+  },
+  "supplemental_files_excluded_from_main_eval": [
+    "group3_mtnt_translated.csv"
+  ],
+  "exploratory_fluent_inadequate": {
+    "adequacy_max": 2,
+    "fluency_min": 4,
+    "note": "Exploratory metric defined for this study (not a standardized MT benchmark metric)."
+  }
+}

@@ -1,0 +1,2 @@
+﻿group,group_label,n,chrf_pp_mean,chrf_pp_std,chrf_pp_median,chrf_pp_min,chrf_pp_max,bertscore_f1_mean,bertscore_f1_std,bertscore_f1_median,bertscore_f1_min,bertscore_f1_max
+G2,G2: Unconventional Syntax,100,22.0825,10.356,20.8417,4.9251,50.4249,0.819496,0.063238,0.818078,0.674369,0.967479

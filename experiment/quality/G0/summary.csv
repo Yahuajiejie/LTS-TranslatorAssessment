@@ -1,0 +1,2 @@
+﻿group,group_label,n,chrf_pp_mean,chrf_pp_std,chrf_pp_median,chrf_pp_min,chrf_pp_max,bertscore_f1_mean,bertscore_f1_std,bertscore_f1_median,bertscore_f1_min,bertscore_f1_max
+G0,G0: Control (Formal Prose),100,36.5651,14.4291,35.5662,7.7789,100.0,0.891168,0.050457,0.897838,0.762926,1.0

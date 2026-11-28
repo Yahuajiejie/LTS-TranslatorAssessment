@@ -1,0 +1,160 @@
+{
+  "aggregated_at": "2026-11-28T13:09:12",
+  "per_group_runtime_snapshots": {
+    "G0": {
+      "generated_at": "2026-11-28T12:05:51",
+      "python_version": "3.13.13",
+      "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+      "random_seed": 42,
+      "chrf_config": {
+        "word_order": 2,
+        "beta": 2,
+        "remove_cjk_internal_whitespace": true
+      },
+      "bertscore_runtime": {
+        "model_type": "bert-base-chinese",
+        "lang": "zh",
+        "num_layers": 8,
+        "rescale_with_baseline": false,
+        "tokenizer_class": "BertTokenizer",
+        "tokenizer_vocab_size": 21128,
+        "tokenizer_name_or_path": "bert-base-chinese",
+        "device_used": "mps"
+      },
+      "package_versions": {
+        "sacrebleu": "2.6.0",
+        "bert_score": "0.3.12",
+        "transformers": "5.24.1",
+        "torch": "2.15.0",
+        "pandas": "3.1.1",
+        "numpy": "2.5.5",
+        "matplotlib": "3.11.2",
+        "openpyxl": "3.1.5"
+      }
+    },
+    "G1": {
+      "generated_at": "2026-11-28T12:05:58",
+      "python_version": "3.13.13",
+      "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+      "random_seed": 42,
+      "chrf_config": {
+        "word_order": 2,
+        "beta": 2,
+        "remove_cjk_internal_whitespace": true
+      },
+      "bertscore_runtime": {
+        "model_type": "bert-base-chinese",
+        "lang": "zh",
+        "num_layers": 8,
+        "rescale_with_baseline": false,
+        "tokenizer_class": "BertTokenizer",
+        "tokenizer_vocab_size": 21128,
+        "tokenizer_name_or_path": "bert-base-chinese",
+        "device_used": "mps"
+      },
+      "package_versions": {
+        "sacrebleu": "2.6.0",
+        "bert_score": "0.3.12",
+        "transformers": "5.24.1",
+        "torch": "2.15.0",
+        "pandas": "3.1.1",
+        "numpy": "2.5.5",
+        "matplotlib": "3.11.2",
+        "openpyxl": "3.1.5"
+      }
+    },
+    "G2": {
+      "generated_at": "2026-11-28T12:06:05",
+      "python_version": "3.13.13",
+      "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+      "random_seed": 42,
+      "chrf_config": {
+        "word_order": 2,
+        "beta": 2,
+        "remove_cjk_internal_whitespace": true
+      },
+      "bertscore_runtime": {
+        "model_type": "bert-base-chinese",
+        "lang": "zh",
+        "num_layers": 8,
+        "rescale_with_baseline": false,
+        "tokenizer_class": "BertTokenizer",
+        "tokenizer_vocab_size": 21128,
+        "tokenizer_name_or_path": "bert-base-chinese",
+        "device_used": "mps"
+      },
+      "package_versions": {
+        "sacrebleu": "2.6.0",
+        "bert_score": "0.3.12",
+        "transformers": "5.24.1",
+        "torch": "2.15.0",
+        "pandas": "3.1.1",
+        "numpy": "2.5.5",
+        "matplotlib": "3.11.2",
+        "openpyxl": "3.1.5"
+      }
+    },
+    "G3": {
+      "generated_at": "2026-11-28T12:06:12",
+      "python_version": "3.13.13",
+      "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+      "random_seed": 42,
+      "chrf_config": {
+        "word_order": 2,
+        "beta": 2,
+        "remove_cjk_internal_whitespace": true
+      },
+      "bertscore_runtime": {
+        "model_type": "bert-base-chinese",
+        "lang": "zh",
+        "num_layers": 8,
+        "rescale_with_baseline": false,
+        "tokenizer_class": "BertTokenizer",
+        "tokenizer_vocab_size": 21128,
+        "tokenizer_name_or_path": "bert-base-chinese",
+        "device_used": "mps"
+      },
+      "package_versions": {
+        "sacrebleu": "2.6.0",
+        "bert_score": "0.3.12",
+        "transformers": "5.24.1",
+        "torch": "2.15.0",
+        "pandas": "3.1.1",
+        "numpy": "2.5.5",
+        "matplotlib": "3.11.2",
+        "openpyxl": "3.1.5"
+      }
+    },
+    "G4": {
+      "generated_at": "2026-11-28T12:06:19",
+      "python_version": "3.13.13",
+      "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+      "random_seed": 42,
+      "chrf_config": {
+        "word_order": 2,
+        "beta": 2,
+        "remove_cjk_internal_whitespace": true
+      },
+      "bertscore_runtime": {
+        "model_type": "bert-base-chinese",
+        "lang": "zh",
+        "num_layers": 8,
+        "rescale_with_baseline": false,
+        "tokenizer_class": "BertTokenizer",
+        "tokenizer_vocab_size": 21128,
+        "tokenizer_name_or_path": "bert-base-chinese",
+        "device_used": "mps"
+      },
+      "package_versions": {
+        "sacrebleu": "2.6.0",
+        "bert_score": "0.3.12",
+        "transformers": "5.24.1",
+        "torch": "2.15.0",
+        "pandas": "3.1.1",
+        "numpy": "2.5.5",
+        "matplotlib": "3.11.2",
+        "openpyxl": "3.1.5"
+      }
+    }
+  }
+}

@@ -1,0 +1,349 @@
+%!TEX program = xelatex
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=0.9in]{geometry}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setCJKmainfont{Songti SC}
+\setCJKsansfont{Hiragino Sans GB}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{makecell}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+\usepackage{caption}
+
+\definecolor{PrimaryNavy}{HTML}{1E3A5F}
+\definecolor{SoftBg}{HTML}{F8FAFC}
+\definecolor{BorderGray}{HTML}{CBD5E1}
+
+\titleformat{\section}{\large\bfseries\color{PrimaryNavy}}{\thesection}{0.6em}{}[\vspace{2pt}\titlerule]
+\titleformat{\subsection}{\normalsize\bfseries\color{PrimaryNavy}}{\thesubsection}{0.5em}{}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\sloppy
+
+\newtcolorbox{casebox}[1]{
+  colback=SoftBg,
+  colframe=BorderGray,
+  coltitle=PrimaryNavy,
+  fonttitle=\bfseries\small,
+  title=#1,
+  boxrule=0.6pt,
+  arc=3pt,
+  left=8pt,right=8pt,top=5pt,bottom=5pt,
+  before skip=6pt,after skip=6pt
+}
+
+\title{\textbf{\Large Evaluating Google Translate (English $\to$ Chinese) on Standard, Non-Standard, and Noisy Inputs}\\[4pt]
+\large Experiment Report --- \textit{Language, Technology and Society} (Week 13)}
+\author{Group Presentation Team}
+\date{November 28, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+We evaluated \textbf{Google Translate} on English-to-Chinese ($\text{En}\to\text{Zh}$) sentence translation across 500 sentences divided into five groups: standard written English group as a control (G0, $n=100$), idioms in context (G1, $n=100$), unconventional syntax (G2, $n=100$), colloquial dialogue and slang (G3, $n=100$), and noisy English-learner sentences paired with human-corrected versions (G4, $n=100$ pairs). This report focuses on our automated evaluation results; a human evaluation ($n=100$) has been designed and is not yet completed. On G0--G3, reference similarity measured by chrF++ and Chinese BERTScore-F1 (\texttt{bert-base-chinese}) declined from G0 ($36.57 \pm 14.43$; $0.891 \pm 0.050$) to G1 ($21.41 \pm 13.37$; $0.802 \pm 0.085$) and G2 ($22.08 \pm 10.36$; $0.819 \pm 0.063$), with the lowest scores on G3 ($15.07 \pm 10.78$; $0.743 \pm 0.083$). On G4, outputs for erroneous and corrected inputs were fairly consistent (12/100 identical translations; BERTScore-F1 consistency $= 0.933 \pm 0.045$), though individual examples show that stable outputs can still contain meaning errors. Based on specific errors observed in the dataset, we conclude with practical tips for using Google Translate more reliably.
+\end{abstract}
+
+% ============================================================================
+\section{Background}
+% ============================================================================
+
+\subsection{Google Translate and Neural Machine Translation}
+Google Translate switched from phrase-based statistical translation to \textbf{Neural Machine Translation (NMT)} in 2016 \cite{wu2016gnmt}. Instead of splitting a sentence into small word or phrase chunks and translating them separately, an NMT model reads the whole input sentence through deep neural networks, builds an internal representation of its context, and generates the target sentence from that representation. Google later updated its translation models to newer neural architectures \cite{caswell2020google} and has also used large language models such as PaLM~2 to expand coverage to additional languages \cite{google2024palm2}. Because NMT learns language patterns directly from large bilingual corpora, it depends much less on hand-crafted grammar rules or fixed word-alignment steps than older systems.
+
+\subsection{NMT vs.\ Traditional SMT}
+In our course textbook, traditional \textbf{Statistical Machine Translation (SMT)} is introduced through the IBM Models \cite{brown1993ibm,liu_textbook}. Table~\ref{tab:smt_nmt} compares the two approaches along four practical dimensions.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\bfseries}lXX}
+\toprule
+Aspect & Traditional SMT (IBM Models / Phrase-Based) & Modern NMT (Google Translate) \\
+\midrule
+Translation unit & Translates words or short phrases using explicit probability models for alignment, fertility, reordering, and $n$-gram fluency. & Encodes the entire sentence with neural networks and generates the target sentence end-to-end. \\
+Context handling & Limited by local phrase boundaries and short $n$-gram windows, making long-distance dependencies difficult. & Uses sentence-level context automatically, which helps with reordering and word-sense disambiguation. \\
+Output fluency & Often produces awkward or broken word order when two languages have very different syntax. & Usually produces smooth, grammatical Chinese, even when parts of the meaning are wrong. \\
+Training data & Needs parallel corpora for translation probabilities and monolingual corpora for language modeling. & Also requires very large bilingual corpora; rare or non-standard expressions remain harder to translate accurately. \\
+\bottomrule
+\end{tabularx}
+\caption{Main differences between traditional SMT and modern NMT.}
+\label{tab:smt_nmt}
+\end{table}
+
+\subsection{Goal of the Experiment}
+Everyday English often includes idioms, unusual word order, informal slang, and spelling or grammar mistakes. Our goal was to test how Google Translate ($\text{En}\to\text{Zh}$) handles these conditions compared with standard formal prose, examine how stable its translations remain under real human writing errors, and use the observed mistakes to suggest practical translation strategies.
+
+% ============================================================================
+\section{Methods}
+% ============================================================================
+
+\subsection{Corpora and Experimental Groups}
+We collected five groups of 100 sentences each from public datasets: standard written English control group (G0), idioms in context (G1), unconventional syntax (G2), colloquial dialogue and slang (G3), and noisy English-learner sentences paired with human-corrected versions (G4). To reduce potential length-related bias, average sentence length was kept within a narrow range across groups (13--17 English words). All sentences were translated from English into Simplified Chinese using Google Translate, and the original outputs were preserved without post-editing for evaluation. Table~\ref{tab:groups} summarizes the five groups.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{1.65cm} >{\raggedright\arraybackslash}p{2.95cm} c >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.8cm}}
+\toprule
+Group & Source Corpus & $n$ & Linguistic Features & Target Capability \\
+\midrule
+G0 (Control) & FLORES-200 (dev and devtest splits, English--Simplified Chinese) & 100 & Standard formal statements (14--21 words, avg.\ 16.9), general topics, few proper nouns, with human Chinese references. & Baseline quality on clean, literal English sentences. \\
+G1 (Idioms) & OPUS TED2020 (English--Simplified Chinese) + idiom lexicon & 100 & Talk transcripts (10--22 words, avg.\ 15.3) covering 82 everyday idioms (e.g., \textit{comfort zone}, \textit{elephant in the room}, \textit{reinvent the wheel}), with TED Chinese subtitles as references. & Understanding figurative expressions rather than translating them word for word. \\
+G2 (Syntax) & OPUS OpenSubtitles + TED2020 + 6 classic examples & 100 & Non-SVO structures (10--23 words, avg.\ 14.8): \textit{wh}-clefts (21), parenthetical clauses (17), negative/adverbial inversions (16), subject ellipsis (16), long relative clauses (16), conditional inversions (8), garden-path sentences (3), and 3 classic inversion/nested sentences. & Handling unusual word order and long-distance grammatical links. \\
+G3 (Colloquial) & OPUS OpenSubtitles (English--Simplified Chinese)\textsuperscript{*} & 100 & Movie and TV dialogue (9--22 words, avg.\ 13.2) with 34 pre-2018 colloquial or slang expressions (\textit{ain't}, \textit{gonna}, \textit{gotta}, \textit{gimme}, \textit{lighten up}, \textit{mess up}), with Chinese subtitles as references. & Translating casual tone, contractions, and dialogue-specific expressions without relying on recent neologisms. \\
+G4 (Noisy) & JFLEG (validation and test splits) & 100 pairs & English-learner sentences (11--23 words, avg.\ 16.2) with 2--5 spelling or grammar errors paired with human-corrected versions; no Chinese reference. & Output stability when input contains real spelling, article, preposition, or agreement errors. \\
+\bottomrule
+\end{tabularx}
+\caption{Experimental groups and corpus sources. \textsuperscript{*}A supplemental 60-sentence Reddit dataset from MTNT v1.1 was also translated, but because it lacks Chinese reference translations, it was excluded from the reference-based quantitative evaluation.}
+\label{tab:groups}
+\end{table}
+
+\subsection{Evaluation Metrics}
+Each group was evaluated independently before compiling group-level summaries. Because G0--G3 include human Chinese reference translations whereas G4 consists of erroneous-to-corrected English sentence pairs without Chinese references, we used two separate evaluation setups:
+
+\begin{itemize}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{chrF++ (G0--G3)}: Computed with \texttt{sacrebleu} v2.6.0 (word order $= 2$, $\beta=2$) \cite{popovic2017chrfpp,post2018sacrebleu}. It measures character and word $n$-gram overlap (0--100) between Google Translate's Chinese outputs and the human reference translations. Many TED2020 and OpenSubtitles references contain line-break spaces between adjacent Chinese characters (41 sentences in G1, 54 in G2, and 64 in G3), whereas Google Translate's outputs do not. To avoid penalizing formatting differences, we removed spaces between adjacent Chinese characters before computing chrF++.
+  \item \textbf{BERTScore-F1 (G0--G3)}: Computed with \texttt{bert-score} using the pretrained Chinese model \texttt{bert-base-chinese} (Chinese mode, layer~8, without baseline rescaling, 21,128-token vocabulary) \cite{zhang2020bertscore}. It measures semantic similarity between Google Translate's outputs and the human reference translations in contextual embedding space, which handles valid paraphrasing better than surface overlap. Both chrF++ and BERTScore-F1 are automatic reference-similarity metrics; they are reported separately and should not be treated as human Adequacy or Fluency ratings.
+  \item \textbf{Noise Consistency (G4 only)}: For each G4 sentence pair, we translated both the original erroneous English sentence and its human-corrected version using Google Translate, then measured chrF++ similarity, BERTScore-F1 similarity, and the exact-match rate between the two Chinese outputs. This measures whether surface input errors change the translation output, not whether the translation is accurate.
+  \item \textbf{Human Evaluation (Not Yet Completed)}: We prepared a stratified random sample of 100 sentences (20 per group, random seed 42) for three independent raters to evaluate on 1--5 Adequacy and Fluency scales. For G4, raters are instructed to judge Adequacy directly against the original erroneous English sentence while consulting the corrected version to clarify the writer's intended meaning. Because this human rating phase has not yet been completed, no human scores are reported here.
+\end{itemize}
+
+% ============================================================================
+\section{Results}
+% ============================================================================
+
+\subsection{Automated Quantitative Results}
+
+\subsubsection{G0--G3: Reference-Based Scores}
+Table~\ref{tab:part_a} and Figure~\ref{fig:part_a} summarize Google Translate's chrF++ and BERTScore-F1 scores across G0--G3.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{l c c c c c}
+\toprule
+Group & $n$ & \makecell{chrF++\\Mean $\pm$ SD} & \makecell{chrF++\\Median [Min, Max]} & \makecell{BERTScore-F1\\Mean $\pm$ SD} & \makecell{BERTScore-F1\\Median [Min, Max]} \\
+\midrule
+G0 (Control)    & 100 & $36.57 \pm 14.43$ & $35.57$ [$7.78,\; 100.00$] & $0.891 \pm 0.050$ & $0.898$ [$0.763,\; 1.000$] \\
+G1 (Idioms)     & 100 & $21.41 \pm 13.37$ & $19.76$ [$2.27,\; 67.21$]  & $0.802 \pm 0.085$ & $0.811$ [$0.602,\; 0.989$] \\
+G2 (Syntax)     & 100 & $22.08 \pm 10.36$ & $20.84$ [$4.93,\; 50.42$]  & $0.819 \pm 0.063$ & $0.818$ [$0.674,\; 0.967$] \\
+G3 (Colloquial) & 100 & $15.07 \pm 10.78$ & $12.90$ [$0.00,\; 50.56$]  & $0.743 \pm 0.083$ & $0.748$ [$0.524,\; 0.942$] \\
+\bottomrule
+\end{tabular}
+\caption{Reference-based automatic scores for Google Translate ($\text{En}\to\text{Zh}$) on G0--G3. Human ratings are pending.}
+\label{tab:part_a}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{../quality/aggregate/figures/fig1_g0_g3_auto_metrics.png}
+  \caption{Mean ($\pm$ SD) chrF++ and BERTScore-F1 across G0--G3 ($n=100$ per group).}
+  \label{fig:part_a}
+\end{figure}
+
+As expected, the formal control group (G0) scored highest on both metrics and had the tightest semantic spread (BERTScore-F1 SD $= 0.050$, minimum $0.763$). On clean, literal sentences, Google Translate closely matched the human FLORES-200 references.
+
+Scores fell noticeably on both idioms (G1) and unconventional syntax (G2), which landed at similar averages (chrF++ around 21--22; BERTScore-F1 around 0.80--0.82). However, G1 had the widest semantic variance of all four groups (BERTScore-F1 SD $= 0.085$, range $0.602$--$0.989$). Checking individual sentences shows why: common idioms like \textit{comfort zone} or \textit{turn a blind eye} were translated accurately, whereas others like \textit{elephant in the room} were translated literally. In G2, breaking the results down by structure showed higher BERTScore-F1 on \textit{wh}-clefts ($n=21$, mean $0.828$), negative/adverbial inversions ($n=16$, $0.820$), and long relative clauses ($n=16$, $0.820$), and slightly lower scores on parenthetical interruptions ($n=17$, $0.797$), conditional inversions ($n=8$, $0.800$), and subject ellipsis ($n=16$, $0.807$).
+
+The colloquial and slang group (G3) had the lowest scores overall (chrF++ $= 15.07$; BERTScore-F1 $= 0.743$). Inspecting the lowest-scoring sentences shows two reasons for this drop. First, Google Translate missed several casual and pragmatic expressions. Second, OpenSubtitles Chinese references are often heavily paraphrased for subtitle brevity, and a few items in the original subtitle corpus contain misaligned Chinese reference lines. We retained these items rather than filtering them out post hoc, so G3's low automatic score reflects both real translation errors and reference noise.
+
+\subsubsection{G4: Noise Consistency}
+Because G4 compares two Google Translate outputs against each other rather than against a human reference, its results are reported separately in Table~\ref{tab:part_b} and Figure~\ref{fig:part_b}.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{l c c c c}
+\toprule
+Group & \makecell{Pairs\\($n$)} & \makecell{Exact Output\\Matches} & \makecell{chrF++ Consistency\\Mean $\pm$ SD (Median)} & \makecell{BERTScore-F1 Consistency\\Mean $\pm$ SD (Median)} \\
+\midrule
+G4 (Noisy / JFLEG) & 100 & 12 / 100 (12.0\%) & $56.63 \pm 21.53$ ($52.86$) & $0.933 \pm 0.045$ ($0.934$) \\
+\bottomrule
+\end{tabular}
+\caption{G4 output consistency between translations of the original erroneous English sentences and their human-corrected versions.}
+\label{tab:part_b}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{../quality/aggregate/figures/fig1b_g4_noise_consistency.png}
+  \caption{Distribution of chrF++ and BERTScore-F1 consistency on G4 ($n=100$ pairs). The rightmost bar reflects the 12 exact-match pairs.}
+  \label{fig:part_b}
+\end{figure}
+
+In 12 out of 100 pairs, Google Translate produced the exact same Chinese sentence for the noisy input and the corrected input, and average BERTScore-F1 consistency reached $0.933 \pm 0.045$. Surface wording changed more often (chrF++ $= 56.63 \pm 21.53$, ranging down to $19.78$), showing that while Google Translate tolerates many surface spelling and agreement slips, certain grammatical errors still alter the output noticeably.
+
+\subsection{Cross-Group Comparison}
+Across the four reference-evaluated groups, both automatic metrics follow the same order:
+\[
+  \text{G0 (Control)} \;>\; \text{G2 (Syntax)} \;\approx\; \text{G1 (Idioms)} \;>\; \text{G3 (Colloquial)}.
+\]
+Within this 400-sentence set, Google Translate handled formal prose best, lost ground on idioms and non-standard word order, and struggled most with informal spoken dialogue. G4 cannot be ranked directly against G0--G3, but its paired comparison shows that isolated learner typos generally disrupt Google Translate less than figurative or conversational expressions.
+
+\subsection{Case Studies}
+\label{sec:cases}
+
+The examples below illustrate four recurring translation outcomes observed across the five groups.
+
+\begin{casebox}{1. Accurate and Natural}
+\small
+\textbf{Example 1a (G0, Control)} (chrF++ $= 63.94$, BERTScore-F1 $= 0.973$)\\
+\textit{Source}: Duty free shopping is the opportunity to buy goods exempted from taxes and excises at certain locations.\\
+\textit{Reference}: 免税购物是指在特定地点购买免税商品的机会。\\
+\textit{Google Translate}: 免税购物是指在某些地点购买免税商品的机会。\\[4pt]
+\textbf{Example 1b (G1, Idiom)} (chrF++ $= 67.21$, BERTScore-F1 $= 0.989$)\\
+\textit{Source}: And this requires us to get out of our \textbf{comfort zone} and take some risks.\\
+\textit{Reference}: 这需要我们走出舒适区，并承担一些风险。\\
+\textit{Google Translate}: 这需要我们走出舒适区并承担一些风险。\\[4pt]
+\textbf{Example 1c (G2, Negative Inversion)} (chrF++ $= 50.42$, BERTScore-F1 $= 0.967$)\\
+\textit{Source}: \textbf{Not only did} the unexpected rain ruin our picnic, but it also delayed every train home.\\
+\textit{Reference}: 突如其来的大雨不仅毁了我们的野餐，还耽误了每一班回家的火车。\\
+\textit{Google Translate}: 突如其来的大雨不仅破坏了我们的野餐，还延误了每趟回家的火车。\\[3pt]
+On straightforward statements, familiar idioms, and common inverted patterns like \textit{not only\ldots but also}, Google Translate conveys the meaning cleanly in natural Chinese.
+\end{casebox}
+
+\begin{casebox}{2. Accurate Meaning but Unnatural Phrasing}
+\small
+\textbf{Example 2a (G0, Control)} (chrF++ $= 25.07$, BERTScore-F1 $= 0.808$)\\
+\textit{Source}: The number of native speakers varies depending on whether or not very closely related dialects are counted.\\
+\textit{Reference}: 母语人数取决于紧密相关的方言是否计算在内。\\
+\textit{Google Translate}: \textbf{以母语为母语的人数}会有所不同，具体取决于是否计算密切相关的方言。\\[4pt]
+\textbf{Example 2b (G1, Idiom)} (chrF++ $= 8.88$, BERTScore-F1 $= 0.672$)\\
+\textit{Source}: Again, we didn't try to \textbf{reinvent the wheel} when it didn't need to be reinvented.\\
+\textit{Reference}: 再次说明，我们不会在非必要时做毫无意义的重复。\\
+\textit{Google Translate}: 再说一次，当不需要重新发明轮子时，我们没有尝试重新发明轮子。\\[3pt]
+Here the core message still comes through, but the Chinese sounds stiff: Example~2a repeats ``母语'' awkwardly (``以母语为母语''), and Example~2b keeps the English wording literally instead of expressing it naturally.
+\end{casebox}
+
+\begin{casebox}{3. Smooth Chinese with Wrong or Distorted Meaning}
+\small
+\textbf{Example 3a (G1, Literal Idiom)} (chrF++ $= 4.41$, BERTScore-F1 $= 0.602$)\\
+\textit{Source}: There's a great big \textbf{elephant in the room} called the economy.\\
+\textit{Reference}: 经济是个重要，而又常被避开的话题。\\
+\textit{Google Translate}: \textbf{房间里有一头大象，叫做经济。}\\[4pt]
+\textbf{Example 3b (G2, Garden-Path Sentence)} (chrF++ $= 42.64$, BERTScore-F1 $= 0.906$)\\
+\textit{Source}: The horse \textbf{raced past the barn} fell right before the finish line.\\
+\textit{Reference}: 那匹被策马赶过谷仓的马就在终点线前摔倒了。\\
+\textit{Google Translate}: \textbf{那匹马跑过谷仓}，就在终点线前摔倒了。\\[4pt]
+\textbf{Example 3c (G3, Colloquial Dialogue)} (BERTScore-F1 $= 0.607$)\\
+\textit{Source}: Well, he ain't gonna do any more gouging \textbf{when I get through with him}.\\
+\textit{Google Translate}: 好吧，\textbf{等我和他搞清楚后}，他就不会再欺负人了。\\[4pt]
+\textbf{Example 3d (G3, Colloquial Exclamation)} (BERTScore-F1 $= 0.620$)\\
+\textit{Source}: \textbf{Gimme a break!} I never did anything to anybody!\\
+\textit{Google Translate}: \textbf{让我休息一下！}我从来没有对任何人做过任何事！\\[3pt]
+In Example~3a, Google Translate translated the idiom word for word instead of its figurative sense (an obvious problem everyone avoids mentioning). In Example~3b, it read the reduced passive clause (\textit{the horse [that was] raced past the barn}) as a normal active verb, splitting the sentence into two actions---yet the sentence still received a high BERTScore-F1 ($0.906$), showing how an automatic metric can miss a structural error. In Examples~3c and~3d, a threat (\textit{get through with him}) became a polite discussion (``搞清楚''), and an annoyed exclamation (\textit{Gimme a break!}) became a literal request to rest (``让我休息一下'').
+\end{casebox}
+
+\begin{casebox}{4. Input Noise: Failures and Successful Recovery}
+\small
+\textbf{Example 4a (G3, Slang with Typo)} (chrF++ $= 1.59$, BERTScore-F1 $= 0.576$)\\
+\textit{Source}: Don't get all serious now. \textbf{Lighten up a itte},\\
+\textit{Reference}: 哟看你一本正经的 \quad | \quad \textit{Google Translate}: 现在别太认真了。\textbf{点亮一点}，\\[4pt]
+\textbf{Example 4b (G4, Missing Preposition)} (chrF++ consistency $= 23.77$, BERTScore-F1 consistency $= 0.849$)\\
+\textit{Erroneous Input}: It is because they do not \textbf{think} the new thing to promote or make the people feel very good.\\
+\textit{Google Translate (Erroneous)}: 就是因为他们\textbf{不认为新事物的推广}或者让人们感觉很好。\\
+\textit{Corrected Input}: It is because they do not \textbf{think of} new things to promote or make the people feel very good.\\
+\textit{Google Translate (Corrected)}: 这是因为他们\textbf{没有想到新的东西}来推广或让人们感觉良好。\\[4pt]
+\textbf{Example 4c (G4, Negation-Scope Error)} (BERTScore-F1 consistency $= 0.861$)\\
+\textit{Erroneous Input}: There are my children who are not going to school or colleges and coming to movies.\\
+\textit{Google Translate (Erroneous)}: 我的一些孩子没有上学或上大学，\textbf{而是来看电影}。\\
+\textit{Corrected Input}: Those are my children who are not going to school or college and going to the movies.\\
+\textit{Google Translate (Corrected)}: 这些是我的孩子，他们不上学或上大学，\textbf{也不去看电影}。\\[4pt]
+\textbf{Example 4d (G4, Successful Denoising)} (Exact Match: chrF++ $= 100.00$, BERTScore-F1 $= 1.000$)\\
+\textit{Erroneous Input}: The heart \textbf{decease} patients \textbf{shows} improvement when they are taking placebo.\\
+\textit{Corrected Input}: The heart \textbf{disease} patients \textbf{show} improvement when they are taking a placebo.\\
+\textit{Both Translations}: 心脏病患者服用安慰剂后病情有所改善。\\[3pt]
+Google Translate handled routine spelling and agreement mistakes well in Example~4d, producing identical Chinese for both inputs. However, when a missing preposition changed the verb phrase (\textit{think} vs.\ \textit{think of} in Example~4b), the translation shifted from ``come up with'' (想到) to ``believe'' (认为). In Example~4a, \textit{Lighten up} paired with the typo \textit{itte} was translated literally as ``点亮一点'' (turn brighter). Finally, Example~4c shows why consistency does not equal accuracy: on the corrected English sentence, Google Translate wrongly applied \textit{not} to \textit{going to the movies} (``也不去看电影'').
+\end{casebox}
+
+\subsection{Summary and Limitations}
+Overall, our data show a consistent gap between formal prose (G0) and non-standard expressions (G1--G3), with idioms and casual spoken dialogue producing the clearest meaning errors. On G4, Google Translate showed strong stability against simple spelling and agreement mistakes, but remained sensitive to missing function words and ambiguous negation.
+
+Two limitations should be kept in mind. First, we have not yet completed the human evaluation, so we cannot yet report human Adequacy, Fluency, or error-type rates; moreover, G3's automatic scores are partly affected by paraphrased and occasionally misaligned movie subtitles. Second, our dataset covers 500 single English sentences translated into Chinese without paragraph context, so these observations describe sentence-level $\text{En}\to\text{Zh}$ behavior rather than Google Translate's overall performance across all languages or document-level tasks.
+
+% ============================================================================
+\section{Implications and Practical Recommendations}
+% ============================================================================
+
+The errors observed in our test set point to five practical habits for getting more reliable translations from Google Translate:
+
+\begin{enumerate}[leftmargin=1.6em,itemsep=4pt]
+  \item \textbf{Clean up missing function words and unclear typos first.}
+  Simple spelling mistakes in predictable phrases (such as \textit{heart decease} in Example~4d) rarely broke the translation. In contrast, dropping a key preposition (\textit{think} instead of \textit{think of} in Example~4b) or combining slang with a typo (\textit{Lighten up a itte} in Example~4a) changed the meaning completely. Before translating rough drafts or informal messages, it is worth quickly fixing missing prepositions, broken punctuation, and unclear abbreviations.
+
+  \item \textbf{Include surrounding context instead of single short lines.}
+  Short dialogue lines like \textit{Gimme a break!} (Example~3d) and \textit{when I get through with him} (Example~3c) lost their speaker tone when translated in isolation. Pasting a full paragraph or adding one or two neighboring sentences gives Google Translate more context to pick the right sense.
+
+  \item \textbf{Paraphrase idioms and cultural metaphors into plain English.}
+  While common idioms like \textit{comfort zone} (Example~1b) translated well, others such as \textit{elephant in the room} (Example~3a) were translated word for word, and \textit{reinvent the wheel} (Example~2b) came out stiff. When translating figurative language or slang, checking what the phrase actually means and rewriting it plainly---or editing the Chinese phrasing afterward---prevents literal mistakes.
+
+  \item \textbf{Double-check negation, passive clauses, and key factual details.}
+  Because Google Translate almost always produces grammatical Chinese, logical mistakes are easy to miss on a quick skim. In our data, Example~4c reversed part of the meaning through negation scope (``也不去看电影''), and Example~3b turned a passive modifier into an active action. Checking negation (\textit{not\ldots and}, \textit{hardly}), nested modifiers, numbers, and names---or running a quick back-translation on critical sentences---helps catch these slips.
+
+  \item \textbf{Use human review when accuracy and tone matter.}
+  For everyday reading or straightforward factual text (like G0), Google Translate is usually reliable enough to use directly. For formal writing, academic assignments, or dialogue-heavy texts with idioms and subtle tone, it works best as a fast first draft followed by human editing (or alongside tools where you can explicitly specify context and tone).
+\end{enumerate}
+
+\medskip
+\noindent
+Google Translate is a fast and helpful tool, especially for standard prose and minor typos. Pairing it with basic input cleanup, adequate context, and targeted human checking makes its output much more dependable.
+
+% ============================================================================
+\begin{thebibliography}{9}
+\small
+\bibitem{wu2016gnmt}
+Y.~Wu, M.~Schuster, Z.~Chen, Q.~V.~Le, M.~Norouzi, et~al. (2016).
+\textit{Google's Neural Machine Translation System: Bridging the Gap between Human and Machine Translation}.
+arXiv:1609.08144. \url{https://arxiv.org/abs/1609.08144}
+
+\bibitem{caswell2020google}
+I.~Caswell and B.~Liang (2020).
+\textit{Recent Advances in Google Translate}.
+Google Research Blog, June 8, 2020. \url{https://research.google/blog/recent-advances-in-google-translate/}
+
+\bibitem{google2024palm2}
+I.~Caswell (2024).
+\textit{110 new languages are coming to Google Translate}.
+The Keyword (Google Blog), June 27, 2024. \url{https://blog.google/products/translate/google-translate-new-languages-2024/}
+
+\bibitem{brown1993ibm}
+P.~F.~Brown, S.~A.~Della~Pietra, V.~J.~Della~Pietra, and R.~L.~Mercer (1993).
+The Mathematics of Statistical Machine Translation: Parameter Estimation.
+\textit{Computational Linguistics}, 19(2), 263--311.
+
+\bibitem{liu_textbook}
+X.~Liu (刘小侠).
+\textit{Language, Technology and Society} (《语言、技术与社会》). Course Textbook (Machine Translation chapter notes).
+
+\bibitem{popovic2017chrfpp}
+M.~Popovi\'{c} (2017).
+chrF++: words helping character n-grams.
+In \textit{Proceedings of the Second Conference on Machine Translation (WMT 2017)}, pp.~612--618.
+
+\bibitem{post2018sacrebleu}
+M.~Post (2018).
+A Call for Clarity in Reporting BLEU Scores.
+In \textit{Proceedings of the Third Conference on Machine Translation (WMT 2018)}, pp.~186--191.
+
+\bibitem{zhang2020bertscore}
+T.~Zhang, V.~Kishore, F.~Wu, K.~Q.~Weinberger, and Y.~Artzi (2020).
+BERTScore: Evaluating Text Generation with BERT.
+In \textit{International Conference on Learning Representations (ICLR 2020)}. \url{https://arxiv.org/abs/1904.09675}
+\end{thebibliography}
+
+\end{document}
