@@ -12,11 +12,11 @@
     "ref_cn_traditional_char_ids": []
   },
   "runtime": {
-    "generated_at": "2026-11-28T16:47:03",
-    "python_version": "3.13.13",
-    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
-    "cuda_available": false,
-    "cuda_device_name": "N/A",
+    "generated_at": "2026-11-28T17:46:26",
+    "python_version": "3.12.12",
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "cuda_available": true,
+    "cuda_device_name": "NVIDIA GeForce RTX 5090",
     "random_seed": 42,
     "chrf_config": {
       "word_order": 2,
@@ -31,21 +31,27 @@
       "tokenizer_class": "BertTokenizer",
       "tokenizer_vocab_size": 21128,
       "tokenizer_name_or_path": "bert-base-chinese",
-      "device_used": "cpu"
+      "device_used": "cuda"
     },
     "comet_runtime": {
-      "status": "skipped_by_flag"
+      "status": "computed",
+      "model_name": "Unbabel/wmt22-comet-da",
+      "checkpoint_path": "/home/yahuagege/.cache/huggingface/hub/models--Unbabel--wmt22-comet-da/snapshots/2760a223ac957f30acfb18c8aa649b01cf1d75f2/checkpoints/model.ckpt",
+      "mode": "reference_based_DA (src, mt, ref)",
+      "batch_size": 32,
+      "gpus": 1,
+      "system_score": 0.783651
     },
     "package_versions": {
       "sacrebleu": "2.6.0",
       "bert_score": "0.3.12",
-      "unbabel_comet": "not_installed",
-      "transformers": "5.24.1",
-      "torch": "2.15.0",
-      "scipy": "1.18.1",
-      "pandas": "3.1.1",
-      "numpy": "2.5.5",
-      "matplotlib": "3.11.2",
+      "unbabel_comet": "2.2.7",
+      "transformers": "4.57.6",
+      "torch": "2.9.0+cu128",
+      "scipy": "1.16.3",
+      "pandas": "2.3.3",
+      "numpy": "1.26.4",
+      "matplotlib": "3.10.7",
       "openpyxl": "3.1.5"
     }
   }

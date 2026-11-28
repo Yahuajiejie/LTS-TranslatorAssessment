@@ -1,2 +1,2 @@
 ﻿group,group_label,n,chrf_pp_mean,chrf_pp_std,chrf_pp_median,chrf_pp_iqr,chrf_pp_min,chrf_pp_max,bertscore_f1_mean,bertscore_f1_std,bertscore_f1_median,bertscore_f1_iqr,bertscore_f1_min,bertscore_f1_max,comet_da_mean,comet_da_std,comet_da_median,comet_da_iqr,comet_da_min,comet_da_max
-G2,G2: Unconventional Syntax,100,21.8144,13.3637,17.4836,13.0605,1.443,65.2096,0.818146,0.072834,0.8162,0.083504,0.583038,0.97126,,,,,,
+G2,G2: Unconventional Syntax,100,21.8144,13.3637,17.4836,13.0605,1.443,65.2096,0.818146,0.072835,0.8162,0.083504,0.583038,0.971261,0.825296,0.096302,0.840117,0.138385,0.519239,0.978285
